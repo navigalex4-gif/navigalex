@@ -613,7 +613,7 @@ export default function GenieWorkspace({ onOpenAssessment, onNavigateTab }: Prop
     const routeText = route
       ? ' — ' + ROUTE_CHOICES.find((choice) => choice.id === route)?.title
       : '';
-    onOpenAssessment('Financial Genie: ' + selectedService.concern + routeText);
+    onOpenAssessment('Executive diagnostic summary: ' + selectedService.title + ' — ' + selectedService.concern + routeText + '\nRequested: complimentary 30-minute discovery call.');
   };
 
   return (
@@ -669,7 +669,7 @@ export default function GenieWorkspace({ onOpenAssessment, onNavigateTab }: Prop
                   </span>
                   <div className="min-w-0">
                     <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-blue-100">Navigalex · Executive Advisory</p>
-                    <h2 className="mt-0.5 text-lg font-bold leading-tight sm:text-xl">Financial Genie</h2>
+                    <h2 className="mt-0.5 text-lg font-bold leading-tight sm:text-xl">Financial Genie · Executive Scoping Engine</h2>
                   </div>
                   <span className="ml-auto hidden items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3 py-1.5 text-xs text-blue-50 sm:inline-flex">
                     <Sparkles className="h-3.5 w-3.5" /> Guided business support
@@ -760,7 +760,7 @@ export default function GenieWorkspace({ onOpenAssessment, onNavigateTab }: Prop
                         <p className="mt-1 text-xs leading-relaxed text-slate-600">View full scope, deliverables, timing and proposal options. This does not commit you to an engagement.</p>
                       </div>
                       <button type="button" onClick={openScope} className="inline-flex min-h-11 w-full shrink-0 items-center justify-center gap-2 rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 sm:w-auto">
-                        View service scope &amp; proposal <ArrowRight className="h-4 w-4" />
+                        View advisory scope <ArrowRight className="h-4 w-4" />
                       </button>
                     </div>
                   )}
@@ -939,7 +939,7 @@ export default function GenieWorkspace({ onOpenAssessment, onNavigateTab }: Prop
                     View full scope <ArrowRight className="h-4 w-4" />
                   </button>
                   <button type="button" onClick={requestProposal} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#1f4fff] px-4 py-3 text-sm font-bold text-white hover:bg-[#183bc4]">
-                    Request a scoped proposal <ArrowRight className="h-4 w-4" />
+                    Request a complimentary 30-minute discovery call <ArrowRight className="h-4 w-4" />
                   </button>
                   {selectedService.toolLabel && (
                     <button type="button" onClick={() => openAssessmentTool('bank-dscr-scanner')} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-bold text-slate-800 hover:bg-slate-100">

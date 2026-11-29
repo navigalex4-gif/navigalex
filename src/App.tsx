@@ -368,9 +368,9 @@ export default function App() {
           <nav className="hidden lg:flex min-w-0 overflow-hidden items-center justify-start gap-0.5 xl:gap-1 font-semibold" aria-label="Primary navigation">
             {[
               ['home', 'Home'],
-              ['home', 'Financial Genie'],
+              
               ['services', 'Services'],
-              ['instant-reports', 'Instant reports'],
+
                             ['about', 'About'],
               ['contact', 'Contact']
             ].map(([tab, label]) => (
@@ -390,7 +390,7 @@ export default function App() {
               onClick={() => { openAssessmentForm(); setMobileMenuOpen(false); }}
               className="inline-flex min-h-11 items-center justify-center px-2.5 sm:px-3 py-2.5 text-xs sm:text-sm font-bold text-white bg-blue-700 hover:bg-blue-800 rounded-xl shadow-sm shadow-blue-600/20 transition-colors cursor-pointer whitespace-nowrap"
             >
-              <span className="sm:hidden">Enquire</span><span className="hidden sm:inline">Request a proposal</span>
+              <span className="sm:hidden">Enquire</span><span className="hidden sm:inline">Request an executive briefing</span>
             </button>
             <button
               type="button"
@@ -410,9 +410,9 @@ export default function App() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {[
                 ['home', 'Home'],
-                ['home', 'Services in Financial Genie'],
+                
                 ['services', 'Services'],
-                ['instant-reports', 'Instant reports'],
+
                                 ['about', 'About'],
                 ['contact', 'Contact']
               ].map(([tab, label]) => (
@@ -431,7 +431,7 @@ export default function App() {
                 onClick={() => { openAssessmentForm(); setMobileMenuOpen(false); }}
                 className="min-h-11 w-full rounded-xl bg-blue-700 px-4 py-3 text-white font-bold text-sm shadow-sm hover:bg-blue-800"
               >
-                Request a proposal
+                Request an executive briefing
               </button>
             </div>
           </div>
@@ -452,26 +452,35 @@ export default function App() {
               aria-label="Return to Financial Genie"
             >
               <MessageCircle className="h-4 w-4" />
-              Back to Financial Genie
+              Back to home
             </button>
           </div>
         )}
 
         {activeTab === 'home' && (
-          <div className="mx-auto max-w-6xl px-4 pt-4 sm:px-6">
-            <button type="button" onClick={() => navigateToTab('instant-reports')} className="flex w-full flex-wrap items-center justify-between gap-2 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-left text-sm font-semibold text-blue-900 hover:bg-blue-100">
-              <span>New: instant PDF reports from ₹299 — late-payment follow-up pack, loan readiness snapshot and MSME ledger check. No calls, fixed price.</span>
-              <span className="inline-flex items-center gap-1 font-bold">See instant reports <ArrowRight className="h-4 w-4" /></span>
-            </button>
-          </div>
+          <section className="bg-slate-950 text-white px-5 py-14 sm:py-20">
+            <div className="mx-auto max-w-6xl">
+              <p className="text-xs font-bold uppercase tracking-widest text-blue-300">Enterprise advisory &amp; governance</p>
+              <h1 className="mt-4 max-w-4xl text-4xl font-bold tracking-tight sm:text-6xl">Stronger governance. Better financial decisions. Resilient operations.</h1>
+              <p className="mt-5 max-w-2xl text-lg text-slate-300">Integrated finance, risk, strategy, project delivery and digital advisory for leadership teams facing complex business challenges.</p>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <button onClick={() => openAssessmentForm('Executive briefing — complimentary 30-minute discovery call requested')} className="rounded-xl bg-blue-600 px-5 py-3 font-bold">Request an executive briefing</button>
+                <button onClick={() => document.getElementById('executive-diagnostic')?.scrollIntoView({behavior:'smooth'})} className="rounded-xl border border-slate-500 px-5 py-3 font-bold">Run interactive diagnostic</button>
+              </div>
+              <div className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+                {['Operational resilience & controls','Capital efficiency & finance','Growth & strategic decisions','Project delivery & governance','Digital workflows & IT risk'].map(pillar => <button key={pillar} onClick={() => openAssessmentForm(pillar)} className="rounded-xl border border-slate-700 p-4 text-left text-sm font-semibold hover:bg-slate-800">{pillar}</button>)}
+              </div>
+              <p className="mt-6 text-sm text-slate-300">Finance, risk and project governance are scoped together where appropriate. Relevant frameworks may include SOX, IFRS, US GAAP and ESG requirements; applicability and specialist qualifications are confirmed during scoping.</p>
+            </div>
+          </section>
         )}
 
         {activeTab === 'home' && (
           <Suspense fallback={<div className="min-h-[70vh] flex items-center justify-center text-sm text-slate-500">Opening your advisory workspace…</div>}>
-            <GenieWorkspace
+            <div id="executive-diagnostic" className="scroll-mt-24"><GenieWorkspace
               onOpenAssessment={openAssessmentForm}
               onNavigateTab={navigateToTab}
-            />
+            /></div>
           </Suspense>
         )}
 
@@ -636,7 +645,7 @@ export default function App() {
             <button type="button" onClick={() => { setActiveTab('services'); window.history.pushState(null, '', '/services'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-blue-700 hover:text-blue-900">← Back to services</button>
             <div className="text-center space-y-3">
               <span className="text-xs font-bold text-blue-600 uppercase tracking-widest">BUSINESS INQUIRY</span>
-              <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900">Request a proposal</h2>
+              <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900">Request an executive briefing</h2>
               <p className="text-slate-600">Tell us what you are working through. We will follow up to discuss fit, information needed, scope, timing and fees. Please do not send confidential records before engagement terms are agreed.</p>
             </div>
 
@@ -798,7 +807,7 @@ export default function App() {
                     disabled={leadSubmitting}
                     className="w-full py-4 text-sm font-bold text-white bg-blue-600 hover:bg-blue-500 disabled:opacity-60 disabled:cursor-not-allowed rounded-xl shadow-lg transition-all cursor-pointer"
                   >
-                    {leadSubmitting ? 'Sending…' : 'Request a proposal'}
+                    {leadSubmitting ? 'Sending…' : 'Request an executive briefing'}
                   </button>
                 </form>
               )}
@@ -832,7 +841,7 @@ export default function App() {
             className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-blue-200 bg-white px-4 py-2 text-sm font-bold text-blue-800 shadow-sm transition hover:border-blue-400 hover:bg-blue-50"
           >
             <MessageCircle className="h-4 w-4" />
-            Back to Financial Genie
+            Back to home
           </button>
         </div>
       )}
@@ -848,7 +857,7 @@ export default function App() {
               <span className="text-sm font-bold text-white">NAVIGALEX</span>
             </div>
             <p className="text-slate-400 leading-relaxed">
-              Practical finance, risk, contract, control and growth advisory for Indian businesses. Start with a defined service and clear next step.
+              Integrated governance, finance, risk and operational advisory. Start with an executive briefing and an agreed scope.
             </p>
           </div>
 

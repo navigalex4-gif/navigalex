@@ -410,8 +410,8 @@ export default function App() {
                     Corporate Advisory &amp; Governance
                   </p>
                   <h1 className="mt-4 text-4xl font-extrabold tracking-tight text-[#0b1536] sm:text-6xl leading-[1.06]">
-                    Governance, risk and financial transformation.{' '}
-                    <span className="text-[#1438f5]">One integrated advisory partner.</span>
+                    Finance, risk and delivery.{' '}
+                    <span className="text-[#1438f5]">Moving as one.</span>
                   </h1>
                   <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">
                     Navigalex works beside founders, CFOs, and boards—bringing together financial clarity, strong controls, dependable back-office operations, and IT &amp; web delivery under one roof.

@@ -1,18 +1,12 @@
 import React, { useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
-  CalendarClock,
   Check,
-  CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Copy,
-  Layers,
-  MessageSquare,
   RotateCcw,
   Send,
-  ShieldCheck,
-  Sparkles,
 } from 'lucide-react';
 import {
   ADVISORY_MODULES,
@@ -32,27 +26,26 @@ type ChatReply = {
   id: string;
   question: string;
   answer: string;
-  provider?: string;
 };
 
 const MANDATE_OBJECTIVES = [
-  'Stabilise an immediate operational bottleneck',
-  'Prepare for a board, audit, or lender milestone',
-  'Build scalable governance & cost optimisation',
+  'Fix a pressing problem fast',
+  'Get ready for a board, bank, or audit review',
+  'Put steady cost & governance habits in place',
 ] as const;
 
 const ENTERPRISE_SCALES = [
-  'Growth Enterprise (< ₹25 Cr)',
-  'Mid-Market (₹25–250 Cr)',
-  'Large / Multi-Entity (₹250 Cr+)',
+  'Growing firm (< ₹25 Cr)',
+  'Mid-market (₹25–250 Cr)',
+  'Large / multi-entity (₹250 Cr+)',
 ] as const;
 
-const REGULATORY_OPTIONS = ['SOX / IFC', 'IFRS / US GAAP', 'ESG', 'Statutory Compliance'] as const;
+const REGULATORY_OPTIONS = ['SOX / IFC', 'IFRS / US GAAP', 'ESG', 'Statutory compliance'] as const;
 
-const QUICK_EXECUTIVE_PROMPTS = [
-  'How does vCFO advisory integrate with ERM & PMO?',
-  'Our transformation program milestones are slipping',
-  'How do we strengthen SOX / IFRS control readiness?',
+const QUICK_PROMPTS = [
+  'How do vCFO and ERM work together?',
+  'Our transformation project is slipping',
+  'Help us get SOX & IFRS ready',
 ] as const;
 
 function matchBottleneckFromText(raw: string): ScopingBottleneck | null {
@@ -83,7 +76,7 @@ export default function GenieWorkspace({ onOpenAssessment, onNavigateTab }: Geni
   const [selectedBottleneckId, setSelectedBottleneckId] = useState<string | null>(null);
   const [objective, setObjective] = useState<string>(MANDATE_OBJECTIVES[0]);
   const [scale, setScale] = useState<string>(ENTERPRISE_SCALES[1]);
-  const [regulatoryFocus, setRegulatoryFocus] = useState<string[]>(['Statutory Compliance']);
+  const [regulatoryFocus, setRegulatoryFocus] = useState<string[]>(['Statutory compliance']);
   const [contextNote, setContextNote] = useState('');
   const [copiedSummary, setCopiedSummary] = useState(false);
 
@@ -132,17 +125,17 @@ export default function GenieWorkspace({ onOpenAssessment, onNavigateTab }: Geni
 
   const buildDiagnosticSummaryText = () => {
     if (!selectedBottleneck || !recommendedModule || !recommendedPillar) return '';
-    const regList = regulatoryFocus.length ? regulatoryFocus.join(', ') : 'Commercial governance';
+    const regList = regulatoryFocus.length ? regulatoryFocus.join(', ') : 'General governance';
     return [
       `Tailored Diagnostic Summary — ${recommendedModule.title}`,
-      `Advisory Pillar: ${recommendedPillar.title}`,
-      `Core Bottleneck: ${selectedBottleneck.label}`,
-      `Mandate Objective: ${objective}`,
-      `Enterprise Scale: ${scale}`,
-      `Regulatory Alignment: ${regList}`,
-      `Cross-Pillar Integration: ${selectedBottleneck.synergyNote}`,
-      contextNote.trim() ? `Executive Context: ${contextNote.trim()}` : '',
-      'Requested: Complimentary 30-minute discovery call with Practice Lead.',
+      `Pillar: ${recommendedPillar.title}`,
+      `Priority area: ${selectedBottleneck.label}`,
+      `Goal: ${objective}`,
+      `Business size: ${scale}`,
+      `Standards: ${regList}`,
+      `Joined-up approach: ${selectedBottleneck.synergyNote}`,
+      contextNote.trim() ? `Note: ${contextNote.trim()}` : '',
+      'Requested: Complimentary 30-minute discovery call with a practice lead.',
     ]
       .filter(Boolean)
       .join('\n');
@@ -151,7 +144,7 @@ export default function GenieWorkspace({ onOpenAssessment, onNavigateTab }: Geni
   const handleBookDiscoveryCall = () => {
     const summary = buildDiagnosticSummaryText();
     onOpenAssessment(
-      summary || 'Executive Scoping Engine — Complimentary 30-minute discovery call requested'
+      summary || 'Guided Scoping — Complimentary 30-minute discovery call requested'
     );
   };
 
@@ -161,7 +154,7 @@ export default function GenieWorkspace({ onOpenAssessment, onNavigateTab }: Geni
       setCopiedSummary(true);
       window.setTimeout(() => setCopiedSummary(false), 2000);
     } catch {
-      /* clipboard may be unavailable */
+      /* clipboard may be blocked */
     }
   };
 
@@ -177,7 +170,7 @@ export default function GenieWorkspace({ onOpenAssessment, onNavigateTab }: Geni
     setSelectedBottleneckId(null);
     setObjective(MANDATE_OBJECTIVES[0]);
     setScale(ENTERPRISE_SCALES[1]);
-    setRegulatoryFocus(['Statutory Compliance']);
+    setRegulatoryFocus(['Statutory compliance']);
     setContextNote('');
     setChatInput('');
     setChatError('');
@@ -224,25 +217,18 @@ export default function GenieWorkspace({ onOpenAssessment, onNavigateTab }: Geni
       if (!response.ok || data.success !== true || typeof data.reply !== 'string') {
         throw new Error(
           data.error ||
-            'Financial Genie could not respond right now. Select a priority card above to generate your Tailored Diagnostic Summary.'
+            'Financial Genie could not reply just now. Pick an area above to build your summary.'
         );
       }
 
       setChatReplies((prev) => [
         ...prev,
-        {
-          id: `reply-${Date.now()}`,
-          question,
-          answer: data.reply,
-          provider: data.provider,
-        },
+        { id: `reply-${Date.now()}`, question, answer: data.reply },
       ]);
     } catch (error) {
       if (requestVersion !== chatRequestVersion.current) return;
       setChatError(
-        error instanceof Error
-          ? error.message
-          : 'Unable to reach Financial Genie right now.'
+        error instanceof Error ? error.message : 'Could not reach Financial Genie right now.'
       );
     } finally {
       if (requestVersion === chatRequestVersion.current) setChatBusy(false);
@@ -255,21 +241,21 @@ export default function GenieWorkspace({ onOpenAssessment, onNavigateTab }: Geni
     <section
       id="financial-genie-workspace"
       aria-label="Financial Genie Executive Scoping Engine"
-      className="mx-auto w-full max-w-6xl scroll-mt-24 px-4 py-10 sm:px-6 sm:py-14"
+      className="mx-auto w-full max-w-6xl scroll-mt-24 px-4 py-12 sm:px-6 sm:py-16"
     >
-      <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-[0_20px_50px_-15px_rgba(15,23,42,0.12)]">
-        {/* Top Executive Bar */}
-        <div className="border-b border-slate-800 bg-slate-950 px-5 py-6 text-white sm:px-8">
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-            <div className="space-y-1.5">
-              <div className="inline-flex items-center gap-2 rounded-full border border-blue-400/30 bg-blue-500/15 px-3 py-1 text-[11px] font-semibold uppercase tracking-widest text-blue-200">
-                <Sparkles className="h-3.5 w-3.5" /> Financial Genie · Executive Scoping Engine
-              </div>
-              <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
-                Map operational bottlenecks to an executive advisory brief in 60 seconds
+      <div className="overflow-hidden rounded-3xl border border-[#dce4f8] bg-white shadow-[0_18px_45px_-24px_rgba(20,56,245,0.18)]">
+        {/* Light Editorial Header */}
+        <div className="border-b border-[#e4eaf8] bg-[#f6f8ff] px-6 py-6 sm:px-8">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="text-xs font-bold tracking-wide text-[#1438f5]">
+                Financial Genie · Executive Scoping Engine
+              </p>
+              <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-[#0b1536] sm:text-3xl">
+                Find the right starting point in under a minute
               </h2>
-              <p className="max-w-2xl text-sm text-slate-300">
-                Select your priority challenge, calibrate governance context, and unlock a Tailored Diagnostic Summary with a complimentary 30-minute Practice Lead discovery call.
+              <p className="mt-1.5 max-w-2xl text-sm text-slate-600">
+                Pick what needs attention, add a touch of context, and get a Tailored Diagnostic Summary with a complimentary 30-minute discovery call.
               </p>
             </div>
 
@@ -277,135 +263,99 @@ export default function GenieWorkspace({ onOpenAssessment, onNavigateTab }: Geni
               <button
                 type="button"
                 onClick={resetEngine}
-                className="inline-flex min-h-10 shrink-0 items-center gap-2 self-start rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2 text-xs font-semibold text-slate-200 transition hover:bg-slate-800"
+                className="inline-flex min-h-10 shrink-0 items-center gap-1.5 self-start rounded-full border border-[#d5dff5] bg-white px-4 py-2 text-xs font-semibold text-[#0b1536] hover:border-[#1438f5] hover:text-[#1438f5]"
               >
                 <RotateCcw className="h-3.5 w-3.5" /> Start over
               </button>
             )}
           </div>
 
-          {/* 3-Step Visual Stepper */}
-          <div className="mt-6 grid grid-cols-3 gap-2 sm:gap-3">
+          {/* Clean 3-Step Indicator */}
+          <div className="mt-6 flex flex-wrap items-center gap-2 sm:gap-3">
             {[
-              { n: 1, title: 'Pinpoint bottleneck' },
-              { n: 2, title: 'Calibrate scope' },
-              { n: 3, title: 'Diagnostic summary' },
+              { n: 1, title: '1. Pick the bottleneck' },
+              { n: 2, title: '2. Add context' },
+              { n: 3, title: '3. Diagnostic summary' },
             ].map((item) => {
               const active = item.n === stepIndex;
               const complete = item.n < stepIndex;
               return (
-                <div
+                <span
                   key={item.n}
-                  className={`flex items-center gap-2.5 rounded-xl border px-3 py-2.5 text-xs sm:text-sm transition ${
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
                     active
-                      ? 'border-blue-400 bg-blue-600/25 font-semibold text-white'
+                      ? 'bg-[#1438f5] text-white'
                       : complete
-                      ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-200'
-                      : 'border-slate-800 bg-slate-900/70 text-slate-400'
+                      ? 'bg-[#e6ecff] text-[#1438f5]'
+                      : 'bg-white text-slate-500 border border-[#e3eaf9]'
                   }`}
                 >
-                  <span
-                    className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-                      active
-                        ? 'bg-blue-500 text-white'
-                        : complete
-                        ? 'bg-emerald-500 text-white'
-                        : 'bg-slate-800 text-slate-400'
-                    }`}
-                  >
-                    {complete ? <Check className="h-3.5 w-3.5" /> : item.n}
-                  </span>
-                  <span className="truncate">{item.title}</span>
-                </div>
+                  {complete && <Check className="h-3.5 w-3.5" />}
+                  {item.title}
+                </span>
               );
             })}
           </div>
         </div>
 
-        {/* Workspace Body */}
-        <div className="p-5 sm:p-8">
-          {/* ─── STEP 1: PROBLEM SELECTOR + ASK GENIE ─── */}
+        {/* Body */}
+        <div className="p-6 sm:p-8">
+          {/* ─── STEP 1 ─── */}
           {step === 'select' && (
             <div className="space-y-8 animate-fadeIn">
-              <div>
-                <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
-                  <div>
-                    <p className="text-xs font-bold uppercase tracking-wider text-blue-700">
-                      Step 1 of 3 · Select primary bottleneck
-                    </p>
-                    <h3 className="mt-1 text-xl font-bold text-slate-950">
-                      Where does leadership require immediate clarity or transformation?
-                    </h3>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => onNavigateTab('benchmarks')}
-                    className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-blue-700 hover:text-blue-900 sm:mt-0"
-                  >
-                    Or take the 3-minute Blind Readiness Benchmark <ArrowRight className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-
-                <div className="mt-5 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
-                  {SCOPING_BOTTLENECKS.map((item) => {
-                    const mod = ADVISORY_MODULES.find((m) => m.id === item.moduleId);
-                    const Icon = mod?.Icon ?? ShieldCheck;
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => selectBottleneck(item)}
-                        className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 text-left transition hover:border-blue-500 hover:bg-blue-50/40 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
-                      >
-                        <div>
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-700 transition group-hover:bg-blue-700 group-hover:text-white">
-                              <Icon className="h-5 w-5" />
-                            </span>
-                            <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-700">
-                              {mod?.badge}
-                            </span>
-                          </div>
-                          <h4 className="mt-4 text-base font-bold leading-snug text-slate-950">
-                            {item.label}
-                          </h4>
-                          <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
-                            {item.strapline}
-                          </p>
-                        </div>
-                        <span className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-blue-700 group-hover:translate-x-0.5 transition">
-                          Scope this bottleneck <ChevronRight className="h-3.5 w-3.5" />
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+                <h3 className="text-lg font-bold text-[#0b1536]">
+                  What needs attention first?
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => onNavigateTab('benchmarks')}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#1438f5] hover:underline"
+                >
+                  Or try the 3-minute readiness check <ArrowRight className="h-3.5 w-3.5" />
+                </button>
               </div>
 
-              {/* Integrated Ask Financial Genie Bar */}
-              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
-                <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-                  <div className="flex items-start gap-3">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-white">
-                      <MessageSquare className="h-4 w-4" />
-                    </span>
+              <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+                {SCOPING_BOTTLENECKS.map((item, idx) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => selectBottleneck(item)}
+                    className="group flex flex-col justify-between rounded-2xl border border-[#e3eaf9] bg-white p-5 text-left transition hover:border-[#1438f5] hover:bg-[#f7f9ff]"
+                  >
                     <div>
-                      <h4 className="text-sm font-bold text-slate-950">
-                        Prefer to describe your scenario in your own words?
+                      <span className="text-xs font-bold text-[#1438f5]">
+                        0{idx + 1}
+                      </span>
+                      <h4 className="mt-2 text-base font-bold text-[#0b1536]">
+                        {item.label}
                       </h4>
-                      <p className="text-xs text-slate-600">
-                        Ask Financial Genie about multi-pillar scoping, SOX/IFRS alignment, or turnaround timelines (do not enter confidential account data).
+                      <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+                        {item.strapline}
                       </p>
                     </div>
-                  </div>
+                    <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[#1438f5] group-hover:translate-x-0.5 transition">
+                      Choose this <ChevronRight className="h-3.5 w-3.5" />
+                    </span>
+                  </button>
+                ))}
+              </div>
+
+              {/* Simple Ask-in-Plain-Words Bar */}
+              <div className="rounded-2xl border border-[#e3eaf9] bg-[#f8faff] p-5 space-y-3">
+                <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
+                  <p className="text-sm font-semibold text-[#0b1536]">
+                    Prefer to ask in your own words?
+                  </p>
                   <div className="flex flex-wrap gap-1.5">
-                    {QUICK_EXECUTIVE_PROMPTS.map((prompt) => (
+                    {QUICK_PROMPTS.map((prompt) => (
                       <button
                         key={prompt}
                         type="button"
                         disabled={chatBusy}
                         onClick={() => void sendAdvisoryQuery(prompt)}
-                        className="rounded-full border border-slate-300 bg-white px-3 py-1.5 text-[11px] font-semibold text-slate-700 transition hover:border-blue-400 hover:text-blue-800 disabled:opacity-50"
+                        className="rounded-full border border-[#d5dff5] bg-white px-3 py-1 text-xs font-medium text-slate-700 hover:border-[#1438f5] hover:text-[#1438f5] disabled:opacity-50"
                       >
                         {prompt}
                       </button>
@@ -418,38 +368,38 @@ export default function GenieWorkspace({ onOpenAssessment, onNavigateTab }: Geni
                     e.preventDefault();
                     void sendAdvisoryQuery(chatInput);
                   }}
-                  className="mt-4 flex flex-col gap-2.5 sm:flex-row"
+                  className="flex flex-col gap-2.5 sm:flex-row"
                 >
                   <input
                     id="financial-genie-message"
                     type="text"
                     value={chatInput}
                     onChange={(e) => setChatInput(e.target.value)}
-                    placeholder="e.g. We need vCFO cash governance alongside SOX control remediation ahead of refinancing…"
-                    className="min-h-11 flex-1 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+                    placeholder="e.g. Cash flow is tight ahead of our bank renewal and project timelines are slipping…"
+                    className="min-h-11 flex-1 rounded-xl border border-[#d5dff5] bg-white px-4 py-2.5 text-sm text-[#0b1536] outline-none placeholder:text-slate-400 focus:border-[#1438f5]"
                   />
                   <button
                     type="submit"
                     disabled={chatBusy || !chatInput.trim()}
-                    className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-blue-700 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-blue-800 disabled:opacity-50"
+                    className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[#1438f5] px-5 py-2.5 text-xs font-bold text-white transition hover:bg-[#0e2cd4] disabled:opacity-50"
                   >
-                    <Send className="h-4 w-4" />
-                    {chatBusy ? 'Analysing…' : 'Ask Genie'}
+                    <Send className="h-3.5 w-3.5" />
+                    {chatBusy ? 'Checking…' : 'Ask Genie'}
                   </button>
                 </form>
 
                 {chatError && (
-                  <p role="alert" className="mt-3 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-xs text-red-800">
+                  <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-xs text-red-800">
                     {chatError}
                   </p>
                 )}
 
                 {chatReplies.length > 0 && (
-                  <div className="mt-4 space-y-3" aria-live="polite">
+                  <div className="space-y-3 pt-1" aria-live="polite">
                     {chatReplies.map((item) => (
-                      <div key={item.id} className="rounded-xl border border-blue-200 bg-white p-4 shadow-xs">
-                        <p className="text-xs font-semibold text-blue-700">Your question: {item.question}</p>
-                        <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-slate-800">
+                      <div key={item.id} className="rounded-2xl border border-[#dce4f8] bg-white p-4">
+                        <p className="text-xs font-semibold text-[#1438f5]">{item.question}</p>
+                        <p className="mt-1.5 whitespace-pre-line text-sm leading-relaxed text-slate-700">
                           {item.answer}
                         </p>
                         <div className="mt-3 flex flex-wrap gap-2 pt-2 border-t border-slate-100">
@@ -457,19 +407,19 @@ export default function GenieWorkspace({ onOpenAssessment, onNavigateTab }: Geni
                             <button
                               type="button"
                               onClick={() => setStep('calibrate')}
-                              className="inline-flex items-center gap-1.5 rounded-lg bg-blue-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-blue-800"
+                              className="inline-flex items-center gap-1 rounded-full bg-[#1438f5] px-4 py-1.5 text-xs font-bold text-white hover:bg-[#0e2cd4]"
                             >
-                              Calibrate {selectedBottleneck.label} <ArrowRight className="h-3.5 w-3.5" />
+                              Build summary for {selectedBottleneck.label} <ArrowRight className="h-3.5 w-3.5" />
                             </button>
                           )}
                           <button
                             type="button"
                             onClick={() =>
-                              onOpenAssessment(`Executive Scoping Inquiry: ${item.question}\n\nGenie Guidance:\n${item.answer}`)
+                              onOpenAssessment(`Scoping question: ${item.question}\n\nNote:\n${item.answer}`)
                             }
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50"
+                            className="inline-flex items-center gap-1 rounded-full border border-[#d5dff5] bg-white px-4 py-1.5 text-xs font-semibold text-[#0b1536] hover:border-[#1438f5]"
                           >
-                            Book 30-Min Discovery Call
+                            Book a 30-min call
                           </button>
                         </div>
                       </div>
@@ -480,48 +430,43 @@ export default function GenieWorkspace({ onOpenAssessment, onNavigateTab }: Geni
             </div>
           )}
 
-          {/* ─── STEP 2: CALIBRATE OPERATIONAL & REGULATORY CONTEXT ─── */}
+          {/* ─── STEP 2 ─── */}
           {step === 'calibrate' && selectedBottleneck && recommendedModule && (
-            <div className="mx-auto max-w-4xl space-y-6 animate-fadeIn">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <button
-                  type="button"
-                  onClick={() => setStep('select')}
-                  className="inline-flex items-center gap-1 text-xs font-bold text-blue-700 hover:text-blue-900"
-                >
-                  <ChevronLeft className="h-4 w-4" /> Change bottleneck
-                </button>
-                <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-blue-800">
-                  Step 2 of 3 · 30-second calibration
-                </span>
-              </div>
+            <div className="mx-auto max-w-3xl space-y-6 animate-fadeIn">
+              <button
+                type="button"
+                onClick={() => setStep('select')}
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[#1438f5] hover:underline"
+              >
+                <ChevronLeft className="h-4 w-4" /> Pick a different issue
+              </button>
 
-              <div className="rounded-2xl border border-blue-200 bg-blue-50/60 p-5">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-blue-800">
-                  Selected Focus · {recommendedModule.pillarTitle}
+              <div className="rounded-2xl border border-[#dce4f8] bg-[#f6f8ff] p-5">
+                <p className="text-xs font-semibold text-[#1438f5]">
+                  {recommendedModule.pillarTitle}
                 </p>
-                <h3 className="mt-1 text-xl font-extrabold text-slate-950">
+                <h3 className="mt-1 text-xl font-extrabold text-[#0b1536]">
                   {selectedBottleneck.label}
                 </h3>
-                <p className="mt-1 text-sm text-slate-700">{selectedBottleneck.synergyNote}</p>
+                <p className="mt-1 text-sm text-slate-600">{selectedBottleneck.synergyNote}</p>
               </div>
 
               <div className="space-y-5">
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
-                    1. Primary mandate objective
+                  <label className="block text-xs font-bold text-[#0b1536]">
+                    What are you aiming for right now?
                   </label>
-                  <div className="mt-2.5 grid gap-2.5 sm:grid-cols-3">
+                  <div className="mt-2 grid gap-2.5 sm:grid-cols-3">
                     {MANDATE_OBJECTIVES.map((item) => (
                       <button
                         key={item}
                         type="button"
                         aria-pressed={objective === item}
                         onClick={() => setObjective(item)}
-                        className={`rounded-xl border p-3.5 text-left text-xs font-semibold leading-snug transition ${
+                        className={`rounded-xl border p-3.5 text-left text-xs font-medium leading-snug transition ${
                           objective === item
-                            ? 'border-blue-700 bg-blue-50 text-blue-950 ring-1 ring-blue-700'
-                            : 'border-slate-200 bg-white text-slate-700 hover:border-blue-300'
+                            ? 'border-[#1438f5] bg-[#eef2ff] text-[#0b1536] font-semibold'
+                            : 'border-[#e3eaf9] bg-white text-slate-700 hover:border-[#9eb3fb]'
                         }`}
                       >
                         {item}
@@ -531,20 +476,20 @@ export default function GenieWorkspace({ onOpenAssessment, onNavigateTab }: Geni
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
-                    2. Organisation scale
+                  <label className="block text-xs font-bold text-[#0b1536]">
+                    Company size
                   </label>
-                  <div className="mt-2.5 grid gap-2.5 sm:grid-cols-3">
+                  <div className="mt-2 grid gap-2.5 sm:grid-cols-3">
                     {ENTERPRISE_SCALES.map((item) => (
                       <button
                         key={item}
                         type="button"
                         aria-pressed={scale === item}
                         onClick={() => setScale(item)}
-                        className={`rounded-xl border p-3.5 text-left text-xs font-semibold transition ${
+                        className={`rounded-xl border p-3.5 text-left text-xs font-medium transition ${
                           scale === item
-                            ? 'border-blue-700 bg-blue-50 text-blue-950 ring-1 ring-blue-700'
-                            : 'border-slate-200 bg-white text-slate-700 hover:border-blue-300'
+                            ? 'border-[#1438f5] bg-[#eef2ff] text-[#0b1536] font-semibold'
+                            : 'border-[#e3eaf9] bg-white text-slate-700 hover:border-[#9eb3fb]'
                         }`}
                       >
                         {item}
@@ -554,10 +499,10 @@ export default function GenieWorkspace({ onOpenAssessment, onNavigateTab }: Geni
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
-                    3. Applicable governance &amp; regulatory standards
+                  <label className="block text-xs font-bold text-[#0b1536]">
+                    Standards that matter here
                   </label>
-                  <div className="mt-2.5 flex flex-wrap gap-2">
+                  <div className="mt-2 flex flex-wrap gap-2">
                     {REGULATORY_OPTIONS.map((tag) => {
                       const active = regulatoryFocus.includes(tag);
                       return (
@@ -566,10 +511,10 @@ export default function GenieWorkspace({ onOpenAssessment, onNavigateTab }: Geni
                           type="button"
                           aria-pressed={active}
                           onClick={() => toggleReg(tag)}
-                          className={`inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-semibold transition ${
+                          className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
                             active
-                              ? 'border-blue-700 bg-blue-700 text-white'
-                              : 'border-slate-300 bg-white text-slate-700 hover:border-blue-400'
+                              ? 'border-[#1438f5] bg-[#1438f5] text-white'
+                              : 'border-[#d5dff5] bg-white text-slate-700 hover:border-[#1438f5]'
                           }`}
                         >
                           {active && <Check className="h-3.5 w-3.5" />}
@@ -581,23 +526,23 @@ export default function GenieWorkspace({ onOpenAssessment, onNavigateTab }: Geni
                 </div>
 
                 <div>
-                  <label htmlFor="scoping-context-note" className="block text-xs font-bold uppercase tracking-wider text-slate-700">
-                    4. Key context or milestone deadline (optional)
+                  <label htmlFor="scoping-context-note" className="block text-xs font-bold text-[#0b1536]">
+                    Anything else we should keep in mind? (optional)
                   </label>
                   <input
                     id="scoping-context-note"
                     type="text"
                     value={contextNote}
                     onChange={(e) => setContextNote(e.target.value)}
-                    placeholder="e.g. Board audit committee next month, ERP migration recovery, or facility renewal…"
-                    className="mt-2 w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none focus:border-blue-600 focus:bg-white"
+                    placeholder="e.g. Audit committee meeting next month or loan renewal coming up"
+                    className="mt-2 w-full rounded-xl border border-[#d5dff5] bg-[#f9fbff] px-4 py-3 text-sm text-[#0b1536] outline-none focus:border-[#1438f5] focus:bg-white"
                   />
                 </div>
               </div>
 
-              <div className="flex flex-col gap-3 border-t border-slate-200 pt-5 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-col gap-3 border-t border-[#e4eaf8] pt-5 sm:flex-row sm:items-center sm:justify-between">
                 <p className="text-xs text-slate-500">
-                  Produces a Tailored Diagnostic Summary on screen — no instant paywall or report upsell.
+                  No paywall, no generic PDF — just a clear plan for your call.
                 </p>
                 <button
                   type="button"
@@ -605,219 +550,155 @@ export default function GenieWorkspace({ onOpenAssessment, onNavigateTab }: Geni
                     setStep('summary');
                     scrollToWorkspace();
                   }}
-                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-blue-700 px-6 py-3 text-sm font-bold text-white shadow-md transition hover:bg-blue-800"
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#1438f5] px-6 py-2.5 text-sm font-bold text-white transition hover:bg-[#0e2cd4]"
                 >
-                  Generate Tailored Diagnostic Summary <ArrowRight className="h-4 w-4" />
+                  See your diagnostic summary <ArrowRight className="h-4 w-4" />
                 </button>
               </div>
             </div>
           )}
 
-          {/* ─── STEP 3: TAILORED DIAGNOSTIC SUMMARY -> DISCOVERY CALL ─── */}
+          {/* ─── STEP 3 ─── */}
           {step === 'summary' && selectedBottleneck && recommendedModule && recommendedPillar && (
             <div className="space-y-6 animate-fadeIn">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <button
                   type="button"
                   onClick={() => setStep('calibrate')}
-                  className="inline-flex items-center gap-1 text-xs font-bold text-blue-700 hover:text-blue-900"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#1438f5] hover:underline"
                 >
-                  <ChevronLeft className="h-4 w-4" /> Adjust scoping parameters
+                  <ChevronLeft className="h-4 w-4" /> Change context
                 </button>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => void handleCopySummary()}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                  >
-                    <Copy className="h-3.5 w-3.5" />
-                    {copiedSummary ? 'Summary copied' : 'Copy brief'}
-                  </button>
-                  <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800 border border-emerald-200">
-                    Discovery Call Unlocked
-                  </span>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => void handleCopySummary()}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#d5dff5] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#0b1536] hover:border-[#1438f5]"
+                >
+                  <Copy className="h-3.5 w-3.5" />
+                  {copiedSummary ? 'Copied' : 'Copy summary'}
+                </button>
               </div>
 
-              {/* Diagnostic Summary Card */}
-              <div className="overflow-hidden rounded-2xl border border-blue-200 bg-gradient-to-br from-slate-50 to-white">
-                <div className="border-b border-blue-100 bg-blue-50/70 px-6 py-5">
-                  <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                    <div>
-                      <span className="text-[11px] font-bold uppercase tracking-widest text-blue-800">
-                        Tailored Diagnostic Summary · {recommendedPillar.shortTitle}
-                      </span>
-                      <h3 className="mt-1 text-2xl font-extrabold text-slate-950">
-                        {recommendedModule.title}
-                      </h3>
-                      <p className="mt-1.5 max-w-2xl text-sm text-slate-700">
-                        {recommendedModule.tagline}
-                      </p>
-                    </div>
-                    <div className="shrink-0 rounded-xl border border-blue-200 bg-white px-4 py-2.5 text-xs">
-                      <span className="block font-semibold text-slate-500">Typical Scoping Cycle</span>
-                      <span className="mt-0.5 block font-bold text-slate-900">{recommendedModule.timeframe}</span>
-                    </div>
-                  </div>
-
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    <span className="rounded-lg bg-white px-3 py-1 text-xs font-semibold text-slate-700 border border-slate-200">
-                      Scale: {scale}
-                    </span>
-                    <span className="rounded-lg bg-white px-3 py-1 text-xs font-semibold text-slate-700 border border-slate-200">
-                      Objective: {objective}
-                    </span>
-                    {(regulatoryFocus.length ? regulatoryFocus : ['Corporate Governance']).map((reg) => (
-                      <span
-                        key={reg}
-                        className="rounded-lg bg-blue-700 px-3 py-1 text-xs font-semibold text-white"
-                      >
-                        {reg}
-                      </span>
-                    ))}
-                  </div>
+              <div className="overflow-hidden rounded-2xl border border-[#dce4f8] bg-white">
+                <div className="border-b border-[#e4eaf8] bg-[#f6f8ff] p-6">
+                  <p className="text-xs font-bold text-[#1438f5]">
+                    Tailored Diagnostic Summary · {recommendedPillar.shortTitle}
+                  </p>
+                  <h3 className="mt-1 text-2xl font-extrabold text-[#0b1536]">
+                    {recommendedModule.title}
+                  </h3>
+                  <p className="mt-1.5 max-w-2xl text-sm text-slate-600">
+                    {recommendedModule.tagline}
+                  </p>
+                  <p className="mt-3 text-xs text-slate-600">
+                    <strong className="text-[#0b1536]">Fit:</strong> {scale} · {objective} · Typical cycle: {recommendedModule.timeframe}
+                  </p>
                 </div>
 
                 <div className="grid gap-6 p-6 lg:grid-cols-2">
-                  {/* Left: Diagnostic Focus & Synergy */}
-                  <div className="space-y-5">
+                  <div className="space-y-4">
                     <div>
-                      <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                        Key Executive Questions for Your 30-Minute Discovery Call
+                      <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                        What we will cover on your 30-min call
                       </h4>
-                      <ul className="mt-3 space-y-2.5">
+                      <ul className="mt-2.5 space-y-2">
                         {selectedBottleneck.diagnosticQuestions.map((q) => (
-                          <li key={q} className="flex items-start gap-2.5 text-sm leading-relaxed text-slate-800">
-                            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-blue-700" />
+                          <li key={q} className="flex items-start gap-2 text-sm text-slate-700">
+                            <Check className="mt-1 h-4 w-4 shrink-0 text-[#1438f5]" />
                             <span>{q}</span>
                           </li>
                         ))}
                       </ul>
                     </div>
-
-                    <div className="rounded-xl border border-indigo-200 bg-indigo-50/50 p-4">
-                      <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-indigo-800">
-                        <Layers className="h-4 w-4" /> Cross-Disciplinary Integration
-                      </div>
-                      <p className="mt-1.5 text-xs leading-relaxed text-slate-700">
-                        {selectedBottleneck.synergyNote} ({recommendedModule.crossPillarSynergy})
-                      </p>
-                    </div>
+                    <p className="rounded-xl bg-[#f7f9ff] p-3.5 text-xs leading-relaxed text-slate-700 border border-[#e4eaf8]">
+                      <strong className="text-[#0b1536]">Joined-up benefit:</strong> {selectedBottleneck.synergyNote}
+                    </p>
                   </div>
 
-                  {/* Right: 30/60/90 Roadmap & Proof */}
-                  <div className="space-y-5">
+                  <div className="space-y-4">
                     <div>
-                      <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                        Indicative 90-Day Advisory Cadence
+                      <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                        Typical 90-day rhythm
                       </h4>
-                      <div className="mt-3 space-y-2.5">
-                        {selectedBottleneck.roadmap30_60_90.map((phase, idx) => (
+                      <div className="mt-2.5 space-y-2">
+                        {selectedBottleneck.roadmap30_60_90.map((phase) => (
                           <div
                             key={phase}
-                            className="flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-3 text-xs leading-relaxed text-slate-800"
+                            className="rounded-xl border border-[#e4eaf8] bg-white px-3.5 py-2.5 text-xs text-slate-700"
                           >
-                            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-slate-900 text-[11px] font-bold text-white">
-                              {idx + 1}
-                            </span>
-                            <span>{phase}</span>
+                            {phase}
                           </div>
                         ))}
                       </div>
                     </div>
-
-                    <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-4">
-                      <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-800">
-                        Representative Engagement Impact
-                      </p>
-                      <p className="mt-1 text-xs leading-relaxed text-slate-700">
-                        {recommendedModule.caseProof}
-                      </p>
-                    </div>
+                    <p className="text-xs text-slate-600">
+                      <strong className="text-[#0b1536]">Recent work:</strong> {recommendedModule.caseProof}
+                    </p>
                   </div>
                 </div>
 
-                {/* Discovery Call Unlock Footer */}
-                <div className="flex flex-col gap-4 border-t border-slate-200 bg-slate-950 p-6 text-white lg:flex-row lg:items-center lg:justify-between">
-                  <div className="space-y-1">
-                    <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-300">
-                      <CalendarClock className="h-4 w-4" /> Complimentary 30-Minute Discovery Call Unlocked
-                    </div>
-                    <p className="text-sm text-slate-300">
-                      Review this diagnostic summary directly with a Practice Lead to confirm scope, regulatory requirements, and measurable deliverables.
-                    </p>
-                  </div>
-                  <div className="flex flex-col gap-2.5 sm:flex-row sm:shrink-0">
+                <div className="flex flex-col gap-3 border-t border-[#e4eaf8] bg-[#f6f8ff] p-5 sm:flex-row sm:items-center sm:justify-between">
+                  <p className="text-sm font-semibold text-[#0b1536]">
+                    Your complimentary 30-minute discovery call is ready to book.
+                  </p>
+                  <div className="flex flex-wrap gap-2.5">
                     <button
                       type="button"
                       onClick={handleViewFullScope}
-                      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800"
+                      className="inline-flex min-h-10 items-center justify-center rounded-full border border-[#d5dff5] bg-white px-4 py-2 text-xs font-semibold text-[#0b1536] hover:border-[#1438f5]"
                     >
-                      Inspect Pillar Scope
+                      See full scope
                     </button>
                     <button
                       type="button"
                       onClick={handleBookDiscoveryCall}
-                      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-blue-600/25 transition hover:bg-blue-500"
+                      className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full bg-[#1438f5] px-5 py-2 text-xs font-bold text-white hover:bg-[#0e2cd4]"
                     >
-                      Book 30-Min Discovery Call <ArrowRight className="h-4 w-4" />
+                      Book 30-Min Discovery Call <ArrowRight className="h-3.5 w-3.5" />
                     </button>
                   </div>
                 </div>
               </div>
 
-              {/* Follow-up Q&A inside Step 3 */}
-              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:p-5">
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    void sendAdvisoryQuery(chatInput);
-                  }}
-                  className="flex flex-col gap-2.5 sm:flex-row sm:items-center"
+              {/* Follow-up question */}
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  void sendAdvisoryQuery(chatInput);
+                }}
+                className="flex flex-col gap-2 sm:flex-row"
+              >
+                <input
+                  id="genie-followup-input"
+                  type="text"
+                  value={chatInput}
+                  onChange={(e) => setChatInput(e.target.value)}
+                  placeholder={`Have a question about ${recommendedModule.title}?`}
+                  className="min-h-10 flex-1 rounded-xl border border-[#d5dff5] bg-[#f9fbff] px-4 py-2 text-sm text-[#0b1536] outline-none focus:border-[#1438f5] focus:bg-white"
+                />
+                <button
+                  type="submit"
+                  disabled={chatBusy || !chatInput.trim()}
+                  className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full border border-[#d5dff5] bg-white px-4 py-2 text-xs font-semibold text-[#0b1536] hover:border-[#1438f5] disabled:opacity-50"
                 >
-                  <label htmlFor="genie-followup-input" className="sr-only">
-                    Ask a follow-up question about this diagnostic summary
-                  </label>
-                  <input
-                    id="genie-followup-input"
-                    type="text"
-                    value={chatInput}
-                    onChange={(e) => setChatInput(e.target.value)}
-                    placeholder={`Ask a specific question about ${recommendedModule.title}…`}
-                    className="min-h-11 flex-1 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm text-slate-900 outline-none focus:border-blue-600"
-                  />
-                  <button
-                    type="submit"
-                    disabled={chatBusy || !chatInput.trim()}
-                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white transition hover:bg-slate-800 disabled:opacity-50"
-                  >
-                    <Send className="h-3.5 w-3.5" />
-                    {chatBusy ? 'Thinking…' : 'Ask Practice Guide'}
-                  </button>
-                </form>
-                {chatError && (
-                  <p role="alert" className="mt-2.5 text-xs text-red-700">
-                    {chatError}
-                  </p>
-                )}
-                {chatReplies.length > 0 && (
-                  <div className="mt-3 space-y-2">
-                    {chatReplies.slice(-2).map((reply) => (
-                      <div key={reply.id} className="rounded-xl border border-slate-200 bg-white p-3.5 text-xs leading-relaxed text-slate-700">
-                        <strong className="block text-slate-900">{reply.question}</strong>
-                        <p className="mt-1 whitespace-pre-line">{reply.answer}</p>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
+                  <Send className="h-3.5 w-3.5" />
+                  {chatBusy ? 'Checking…' : 'Ask Genie'}
+                </button>
+              </form>
+              {chatError && <p role="alert" className="text-xs text-red-700">{chatError}</p>}
+              {chatReplies.length > 0 && (
+                <div className="space-y-2">
+                  {chatReplies.slice(-2).map((reply) => (
+                    <div key={reply.id} className="rounded-xl border border-[#e3eaf9] bg-[#f9fbff] p-3.5 text-xs text-slate-700">
+                      <strong className="block text-[#0b1536]">{reply.question}</strong>
+                      <p className="mt-1 whitespace-pre-line">{reply.answer}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           )}
         </div>
-
-        <footer className="border-t border-slate-200 bg-slate-50 px-5 py-3.5 text-xs text-slate-600 sm:px-8">
-          Navigalex Executive Scoping Engine supports advisory scoping across governance, finance, risk, and transformation delivery. Formal scope, deliverables, and fees are agreed in writing prior to commencement.
-        </footer>
       </div>
     </section>
   );

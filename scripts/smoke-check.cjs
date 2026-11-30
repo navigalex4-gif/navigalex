@@ -40,23 +40,24 @@ assert(server.includes('preferredSlot'), 'inquiry API captures scheduled briefin
 assert(server.includes("dynamicAiAvailable: false") && server.includes("provider: 'catalogue-fallback'"), 'chat returns a helpful catalogue fallback instead of failing when AI providers are unavailable');
 assert(server.includes('((debtors / 100) / t) * 100'), 'overdue receivables share is calculated as a percentage, with units converted');
 
-// ─── Enterprise Positioning, Regulatory Alignment & Outcome Pillars ───
-assert(app.includes('Boardroom rigour') && app.includes('Book an Executive Briefing') && app.includes('Run Interactive Diagnostic'), 'homepage leads with sharp enterprise positioning and dual executive CTAs');
+// ─── Light Theme, Non-AI Copy & Outcome Pillars ───
+assert(app.includes('Finance, risk and delivery.') && app.includes('Book an Executive Briefing') && app.includes('Run Interactive Diagnostic'), 'homepage leads with concise, human headline and dual executive CTAs');
+assert(app.includes('spaceship-hero-glow') && app.includes('#1438f5'), 'website uses light Spaceship-inspired cobalt blue palette');
 assert(framework.includes('SOX') && framework.includes('ESG') && framework.includes('IFRS') && framework.includes('US GAAP'), 'regulatory standards SOX, ESG, IFRS, and US GAAP are prominently represented');
-assert(framework.includes('Control Environment Strengthening & Operational Resilience') && framework.includes('Capital Efficiency & Financial Transformation') && framework.includes('Strategic Growth & Boardroom Governance') && framework.includes('Transformation Delivery & Digital Governance'), 'four outcome-led advisory pillars are defined cleanly');
+assert(framework.includes('Stronger Controls & Operational Resilience') && framework.includes('Capital Efficiency & Financial Clarity') && framework.includes('Growth Strategy & Boardroom Decisions') && framework.includes('Project Delivery & Digital Governance'), 'four outcome-led advisory pillars are defined cleanly');
 assert(framework.includes('vCFO Advisory') && framework.includes('ERM & Controls') && framework.includes('PMO Governance'), 'cross-disciplinary synergy between vCFO, ERM, and PMO is highlighted');
 assert(framework.includes('multi-million-dollar digital transformation program'), 'anonymized engagement proof points are integrated');
 
 // ─── Financial Genie Executive Scoping Engine ───
-assert(genie.includes('Executive Scoping Engine') && genie.includes('Tailored Diagnostic Summary'), 'Financial Genie is repositioned as an Executive Scoping Engine producing a Tailored Diagnostic Summary');
-assert(genie.includes('Complimentary 30-Minute Discovery Call Unlocked') && genie.includes('Book 30-Min Discovery Call'), 'Financial Genie unlocks a complimentary 30-minute discovery call instead of instant PDF sales');
+assert(genie.includes('Executive Scoping Engine') && genie.includes('Tailored Diagnostic Summary'), 'Financial Genie acts as an Executive Scoping Engine producing a Tailored Diagnostic Summary');
+assert(genie.includes('Book 30-Min Discovery Call'), 'Financial Genie leads directly to a complimentary 30-minute discovery call');
 assert(genie.includes("fetch('/api/bot/chat'") && genie.includes('chatBusy') && genie.includes('chatRequestVersion.current += 1'), 'Financial Genie connects safely to live advisory chat API with race-safe resets');
 assert(!genie.includes('299') && !app.includes('InstantReports') && !services.includes('InstantReports'), 'low-cost instant report sales funnels are removed from the user journey');
 
-// ─── Services & Advisory-First Lead Magnets (Blind Benchmark + Scheduling) ───
-assert(services.includes('Underlying Mechanisms') && services.includes('Anonymised Engagement Proof') && services.includes('Recommended Engagement Scope'), 'Services page frames outcomes first, subordinates mechanisms, and highlights anonymized proof');
-assert(services.includes("'digital-workflow-review': 'digital-workflow-review'") || framework.includes("'digital-workflow-review': 'digital-workflow-review'"), 'service handoffs and aliases resolve cleanly');
-assert(page.includes('Blind Readiness Benchmark') && page.includes('Readiness Scorecard') && page.includes('Book 30-Min Readiness Briefing'), 'Benchmarks hub leads with blind benchmark readiness assessment');
+// ─── Services & Advisory-First Lead Magnets ───
+assert(services.includes('Mechanisms:') && services.includes('Case proof:') && services.includes('Your matched starting scope'), 'Services page frames outcomes first, subordinates mechanisms, and highlights case proof');
+assert(framework.includes("'digital-workflow-review': 'digital-workflow-review'"), 'service handoffs and aliases resolve cleanly');
+assert(page.includes('3-Min Readiness Benchmark') && page.includes('Readiness Scorecard') && page.includes('Book 30-Min Readiness Briefing'), 'Benchmarks hub leads with blind benchmark readiness assessment');
 assert(page.includes('/api/documents/analyze') && page.includes('/api/assessments/run') && page.includes('/api/cibil-scan'), 'all diagnostic tools remain wired to their backend APIs');
 assert(!page.includes('{{DIAGNOSTIC_PRICE}}') && !page.includes('Start Paid Diagnostic'), 'legacy paid-diagnostic placeholder copy is removed');
 assert(app.includes('/api/inquiries/submit') && app.includes('BRIEFING_TIME_WINDOWS') && app.includes('leadSubmitError'), 'brief scheduling flow submits slots cleanly and surfaces API errors');

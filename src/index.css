@@ -8,14 +8,12 @@
   }
   body {
     background: #ffffff;
-    color: #0f172a;
+    color: #0b1536;
     font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     font-weight: 400;
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
-    letter-spacing: -0.011em;
   }
   p, li, span, input, select, textarea {
     font-weight: 400;
@@ -24,28 +22,39 @@
     font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   }
   ::-webkit-scrollbar { width: 7px; height: 7px; }
-  ::-webkit-scrollbar-track { background: #f1f5f9; }
-  ::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #1d4ed8, #4f46e5); border-radius: 9999px; }
+  ::-webkit-scrollbar-track { background: #f4f7ff; }
+  ::-webkit-scrollbar-thumb { background: #b8c6f8; border-radius: 9999px; }
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(6px); }
+  from { opacity: 0; transform: translateY(4px); }
   to { opacity: 1; transform: translateY(0); }
 }
 .animate-fadeIn {
-  animation: fadeIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: fadeIn 0.22s ease-out both;
+}
+
+.spaceship-hero-glow {
+  background:
+    radial-gradient(62% 72% at 82% 24%, rgba(20, 56, 245, 0.13) 0%, rgba(20, 56, 245, 0.04) 48%, rgba(255, 255, 255, 0) 100%),
+    linear-gradient(180deg, #f7f9ff 0%, #ffffff 100%);
+}
+
+.spaceship-banner-light {
+  background:
+    radial-gradient(50% 90% at 90% 18%, rgba(20, 56, 245, 0.14) 0%, rgba(20, 56, 245, 0) 75%),
+    #f3f6ff;
 }
 
 .navigalex-card {
   background: #ffffff;
-  border: 1px solid #e2e8f0;
-  box-shadow: 0 8px 24px -8px rgba(15, 23, 42, 0.06);
-  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease;
+  border: 1px solid #e3eaf9;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }
 .navigalex-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 18px 30px -12px rgba(29, 78, 216, 0.14);
-  border-color: #93c5fd;
+  border-color: #9eb3fb;
+  box-shadow: 0 12px 28px -16px rgba(20, 56, 245, 0.22);
+  transform: translateY(-1px);
 }
 
 #root { width: 100%; min-width: 0; }
@@ -74,26 +83,25 @@ img, svg, video { max-width: 100%; }
     width: 100%;
     min-height: 44px;
     padding: 0.65rem 2.5rem 0.65rem 0.9rem !important;
-    border: 1px solid #cbd5e1;
+    border: 1px solid #d5dff5;
     border-radius: 0.75rem;
     background-color: #ffffff;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: right 0.85rem center;
     background-size: 1rem;
-    color: #0f172a;
+    color: #0b1536;
     font-size: 14px;
     line-height: 1.4;
     font-weight: 500;
-    box-shadow: 0 1px 2px rgb(15 23 42 / 0.04);
     transition: border-color 0.15s ease, box-shadow 0.15s ease;
   }
   select:focus-visible {
     outline: 2px solid transparent;
-    border-color: #1d4ed8;
-    box-shadow: 0 0 0 3px rgb(29 78 216 / 0.15);
+    border-color: #1438f5;
+    box-shadow: 0 0 0 3px rgb(20 56 245 / 0.14);
   }
-  select option { background: #ffffff; color: #0f172a; padding: 0.5rem; }
+  select option { background: #ffffff; color: #0b1536; padding: 0.5rem; }
   input:not([type="checkbox"]):not([type="radio"]), textarea {
     border-radius: 0.75rem;
   }

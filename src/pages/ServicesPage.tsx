@@ -3,7 +3,6 @@ import { ArrowRight, Check, Search } from 'lucide-react';
 import {
   ADVISORY_MODULES,
   ADVISORY_PILLARS,
-  REGULATORY_STANDARDS,
   SERVICE_HANDOFFS,
   type PillarId,
 } from '../lib/advisoryFramework';
@@ -100,9 +99,7 @@ export default function ServicesPage({ onInquiry, onNavigateTab }: ServicesPageP
             ? 'Review what this scope covers, how long it takes, and book a quick 30-minute call to agree details.'
             : 'We lead with business results — tighter cash flow, dependable back-office ops, stronger controls, clear decisions, and IT & web systems built cleanly.'}
         </p>
-        <p className="text-xs font-medium text-slate-500 pt-1">
-          Aligned with {REGULATORY_STANDARDS.map((s) => s.code).join(' · ')}
-        </p>
+        
       </header>
 
       {/* Recommended Single-Engagement Spotlight */}
@@ -251,9 +248,7 @@ export default function ServicesPage({ onInquiry, onNavigateTab }: ServicesPageP
                 </h2>
                 <p className="mt-1 text-sm text-slate-600">{pillar.outcomeSummary}</p>
               </div>
-              <p className="max-w-md rounded-2xl bg-[#f7f9ff] border border-[#e3eaf9] px-4 py-3 text-xs leading-relaxed text-slate-700">
-                <strong className="text-[#0b1536]">Case proof:</strong> {pillar.anonymizedCaseSummary}
-              </p>
+              
             </div>
 
             <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">

@@ -41,7 +41,7 @@ assert(server.includes("dynamicAiAvailable: false") && server.includes("provider
 assert(server.includes('((debtors / 100) / t) * 100'), 'overdue receivables share is calculated as a percentage, with units converted');
 
 // ─── Light Theme, Non-AI Copy & Outcome Pillars ───
-assert(app.includes('Governance, risk and financial transformation.') && app.includes('Book an Executive Briefing') && app.includes('Run Interactive Diagnostic'), 'homepage leads with concise, human headline and dual executive CTAs');
+assert(app.includes('Finance, risk and delivery.') && app.includes('Book an Executive Briefing') && app.includes('Run Interactive Diagnostic'), 'homepage leads with concise, human headline and dual executive CTAs');
 assert(app.includes('spaceship-hero-glow') && app.includes('#1438f5'), 'website uses light Spaceship-inspired cobalt blue palette');
 assert(framework.includes('SOX') && framework.includes('ESG') && framework.includes('IFRS') && framework.includes('US GAAP'), 'regulatory standards SOX, ESG, IFRS, and US GAAP are prominently represented');
 assert(framework.includes('Stronger Controls & Operational Resilience') && framework.includes('Capital Efficiency & Financial Clarity') && framework.includes('Growth Strategy & Boardroom Decisions') && framework.includes('Project Delivery & Digital Governance'), 'four outcome-led advisory pillars are defined cleanly');

@@ -637,9 +637,7 @@ export default function GenieWorkspace({ onOpenAssessment, onNavigateTab }: Geni
                         ))}
                       </div>
                     </div>
-                    <p className="text-xs text-slate-600">
-                      <strong className="text-[#0b1536]">Recent work:</strong> {recommendedModule.caseProof}
-                    </p>
+                    
                   </div>
                 </div>
 

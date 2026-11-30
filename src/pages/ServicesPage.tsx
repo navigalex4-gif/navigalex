@@ -146,9 +146,7 @@ export default function ServicesPage({ onInquiry, onNavigateTab }: ServicesPageP
 
             <div className="space-y-4">
               <div className="rounded-2xl border border-[#e4eaf8] bg-[#f8faff] p-4 text-xs leading-relaxed text-slate-700">
-                <p>
-                  <strong className="text-[#0b1536]">Recent outcome:</strong> {recommendedModule.caseProof}
-                </p>
+                
                 <p className="mt-2">
                   <strong className="text-[#0b1536]">Joined-up benefit:</strong> {recommendedModule.crossPillarSynergy}
                 </p>

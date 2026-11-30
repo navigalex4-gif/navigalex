@@ -1,196 +1,145 @@
-import React, { useState } from 'react';
-import { 
-  Shield, Scale, FileText, BarChart3, ArrowRight, CheckCircle2, 
-  Sparkles, Activity, Lock, Users, Building2, ChevronRight, Menu, X, 
-  AlertTriangle, FileCheck, DollarSign, Briefcase, Clock, Check, 
-  HelpCircle, Send, Download, Phone, Mail, Award, Eye, Database,
-  Upload, File, RefreshCw, AlertCircle, TrendingUp, Landmark, MapPin
+import React, { useMemo, useState } from 'react';
+import {
+  Activity,
+  AlertCircle,
+  AlertTriangle,
+  ArrowRight,
+  BarChart3,
+  CalendarClock,
+  CheckCircle2,
+  FileText,
+  Landmark,
+  ShieldCheck,
+  Upload,
 } from 'lucide-react';
-
-const FREE_TOOL_HANDOFFS: Record<string, { serviceId: string; persona: string; campaign: string }> = {
-  "compliance-calendar": { serviceId: "regtech", persona: "nbfc", campaign: "compliance-calendar" },
-  "loan-eligibility": { serviceId: "lenderready", persona: "growing", campaign: "loan-eligibility" },
-  "do-key-person-gap": { serviceId: "board-box", persona: "growing", campaign: "do-key-person-gap" },
-  "contract-43b-h": { serviceId: "contract-to-cash", persona: "growing", campaign: "contract-43b-h" },
-  "business-health": { serviceId: "controlcfo-sprint", persona: "growing", campaign: "business-health" }
-};
-
-const getFreeToolHandoffUrl = (tool: string) => {
-  const handoff = FREE_TOOL_HANDOFFS[tool];
-  if (!handoff) return "/services";
-  const params = new URLSearchParams({
-    persona: handoff.persona,
-    service: handoff.serviceId,
-    utm_source: "free_tool",
-    utm_campaign: handoff.campaign
-  });
-  if (tool === 'contract-43b-h') return "/43b-h-check?" + params.toString();
-  return "/services?" + params.toString();
-};
-
-
-const COMMERCIAL_PATHS: Record<string, { tool: string; serviceId: string; persona: string; diagnostic: string; service: string; recurring: string; campaign: string }> = {
-  contract: {
-    tool: "contract-43b-h",
-    serviceId: "contract-to-cash",
-    persona: "growing",
-    diagnostic: "Contract-to-Cash Diagnostic",
-    service: "Contract-to-Cash Risk Desk",
-    recurring: "Monthly contract and receivables support, where scoped",
-    campaign: "contract-to-cash-diagnostic"
-  },
-  lenderready: {
-    tool: "loan-eligibility",
-    serviceId: "lenderready",
-    persona: "growing",
-    diagnostic: "Lender Readiness Diagnostic",
-    service: "LenderReady Credit Readiness & Debt Structuring Office",
-    recurring: "Ongoing lender-readiness and debt-structuring support, where scoped",
-    campaign: "lenderreadiness-diagnostic"
-  },
-  controlcfo: {
-    tool: "business-health",
-    serviceId: "controlcfo-sprint",
-    persona: "growing",
-    diagnostic: "Business Control Diagnostic",
-    service: "ControlCFO™ 90-Day Readiness Sprint",
-    recurring: "Ongoing finance, risk and governance advisory, where scoped",
-    campaign: "business-control-diagnostic"
-  }
-};
-
-const DIAGNOSTIC_PRICE = "{{DIAGNOSTIC_PRICE}}";
-const isResolvedPlaceholder = (value: string) => Boolean(value.trim() && !/\{\{[^}]+\}\}/.test(value));
-
-function CommercialPath({
-  path,
-  onOpenAssessment
-}: {
-  path: typeof COMMERCIAL_PATHS[keyof typeof COMMERCIAL_PATHS];
-  onOpenAssessment: (concern?: string) => void;
-}) {
-  const diagnosticPriceReady = isResolvedPlaceholder(DIAGNOSTIC_PRICE);
-  const serviceParams = new URLSearchParams({
-    persona: path.persona,
-    service: path.serviceId,
-    utm_source: "free_tool",
-    utm_campaign: path.campaign
-  });
-  const serviceUrl = "/services?" + serviceParams.toString();
-
-  return (
-    <div className="rounded-2xl border border-blue-200 bg-blue-50/60 p-4 sm:p-5 space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <span className="text-[10px] font-bold uppercase tracking-widest text-blue-700">What happens next</span>
-          <h5 className="text-sm sm:text-base font-bold text-slate-900 mt-1">{path.diagnostic}</h5>
-        </div>
-        {diagnosticPriceReady && (
-          <span className="text-xs font-bold text-blue-900">Diagnostic: {DIAGNOSTIC_PRICE}</span>
-        )}
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
-        {[
-          ["01", "Free assessment", "Use your result as the starting evidence."],
-          ["02", "Paid diagnostic", "Review the issue in greater depth using the records in scope."],
-          ["03", "Defined project", path.service],
-          ["04", "Recurring advisory", path.recurring]
-        ].map(([step, title, description]) => (
-          <div key={step} className="rounded-xl bg-white border border-blue-100 p-3">
-            <span className="text-[10px] font-extrabold text-blue-700">{step}</span>
-            <strong className="block text-xs font-bold text-slate-900 mt-1">{title}</strong>
-            <span className="block text-[11px] text-slate-600 leading-relaxed mt-1">{description}</span>
-          </div>
-        ))}
-      </div>
-
-      <div className="flex flex-col sm:flex-row gap-2.5 pt-1">
-        <button
-          type="button"
-          onClick={() => onOpenAssessment(`Paid Diagnostic — ${path.diagnostic}`)}
-          className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-500 px-4 py-3 text-xs font-bold text-white transition-colors"
-        >
-          Start Paid Diagnostic
-          <ArrowRight className="w-3.5 h-3.5" />
-        </button>
-        <a
-          href={serviceUrl}
-          className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-white hover:bg-slate-50 border border-blue-200 px-4 py-3 text-xs font-bold text-blue-800 transition-colors text-center"
-        >
-          View Defined Project
-          <ChevronRight className="w-3.5 h-3.5" />
-        </a>
-      </div>
-
-      <p className="text-[10px] text-slate-500">
-        The diagnostic is a separate paid engagement; its scope and fee are confirmed before work begins.
-      </p>
-    </div>
-  );
-}
+import {
+  ADVISORY_PILLARS,
+  BLIND_BENCHMARK_DIMENSIONS,
+} from '../lib/advisoryFramework';
 
 export interface LiveAssessmentsPageProps {
   visitorId: string;
   onOpenAssessment: (concern?: string) => void;
 }
 
-export default function LiveAssessmentsPage({ visitorId, onOpenAssessment }: LiveAssessmentsPageProps) {
-  // Live Contract Analyzer State
-  const [docFile, setDocFile] = useState<File | null>(null);
-  const [docText, setDocText] = useState('');
-  const [isAnalyzingDoc, setIsAnalyzingDoc] = useState(false);
-  const [isDownloadingContractReport, setIsDownloadingContractReport] = useState(false);
-  const [docResult, setDocResult] = useState<any>(null);
-  const [docInputError, setDocInputError] = useState('');
-  const [isExtractingDocument, setIsExtractingDocument] = useState(false);
+type DiagnosticTab = 'benchmark' | 'dscr' | 'contract' | 'health';
 
-  // Live CIBIL / Banking Health Calculator State
+export default function LiveAssessmentsPage({
+  visitorId,
+  onOpenAssessment,
+}: LiveAssessmentsPageProps) {
+  const [activeTab, setActiveTab] = useState<DiagnosticTab>('benchmark');
+
+  /* ── 1. Blind Benchmark & Executive Readiness Scorecard ── */
+  const [scores, setScores] = useState<Record<string, number>>({});
+  const answeredCount = Object.keys(scores).length;
+  const benchmarkComplete = answeredCount === BLIND_BENCHMARK_DIMENSIONS.length;
+
+  const benchmarkSummary = useMemo(() => {
+    if (answeredCount === 0) return null;
+    const totalPoints = Object.values(scores).reduce((sum, v) => sum + v, 0);
+    const maxPoints = answeredCount * 3;
+    const pct = Math.round((totalPoints / maxPoints) * 100);
+    const posture =
+      pct >= 78
+        ? { label: 'Committee-Grade Readiness', tone: 'text-emerald-800 bg-emerald-50 border-emerald-200' }
+        : pct >= 55
+        ? { label: 'Transitional Governance', tone: 'text-blue-800 bg-blue-50 border-blue-200' }
+        : { label: 'Elevated Operational Exposure', tone: 'text-amber-900 bg-amber-50 border-amber-200' };
+
+    const weakest = BLIND_BENCHMARK_DIMENSIONS.filter((d) => scores[d.id] !== undefined)
+      .sort((a, b) => (scores[a.id] ?? 3) - (scores[b.id] ?? 3))
+      .slice(0, 2);
+
+    const priorityPillar = weakest[0]
+      ? ADVISORY_PILLARS.find((p) => p.id === weakest[0].pillarId) ?? ADVISORY_PILLARS[0]
+      : ADVISORY_PILLARS[0];
+
+    return { pct, posture, weakest, priorityPillar };
+  }, [scores, answeredCount]);
+
+  /* ── 2. Capital & Debt-Service Readiness Check (/api/cibil-scan) ── */
   const [cibilForm, setCibilForm] = useState({
     turnover: '',
     monthlyEmi: '',
     ccLimit: '',
     overdueDebtors: '',
-    annualOperatingProfit: ''
+    annualOperatingProfit: '',
   });
   const [isScanningCibil, setIsScanningCibil] = useState(false);
   const [cibilResult, setCibilResult] = useState<any>(null);
   const [cibilInputError, setCibilInputError] = useState('');
 
-  // Live Business Health Diagnostic State
+  /* ── 3. Commercial Contract Exposure Screen (/api/documents/analyze) ── */
+  const [docFile, setDocFile] = useState<File | null>(null);
+  const [docText, setDocText] = useState('');
+  const [isAnalyzingDoc, setIsAnalyzingDoc] = useState(false);
+  const [isExtractingDocument, setIsExtractingDocument] = useState(false);
+  const [docResult, setDocResult] = useState<any>(null);
+  const [docInputError, setDocInputError] = useState('');
+
+  /* ── 4. Enterprise Health Assessment (/api/assessments/run) ── */
   const [diagnosticIndustry, setDiagnosticIndustry] = useState('');
   const [diagnosticRevenue, setDiagnosticRevenue] = useState('');
   const [diagnosticNotes, setDiagnosticNotes] = useState('');
   const [diagnosticInputError, setDiagnosticInputError] = useState('');
-  const [diagnosticFile, setDiagnosticFile] = useState<File | null>(null);
   const [isRunningDiagnostic, setIsRunningDiagnostic] = useState(false);
   const [diagnosticResult, setDiagnosticResult] = useState<any>(null);
 
+  const handleScanCibil = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (Object.values(cibilForm).some((value) => value === '')) {
+      setCibilInputError('Enter all five financial figures (use 0 where genuinely zero).');
+      return;
+    }
+    setCibilInputError('');
+    setIsScanningCibil(true);
+    try {
+      const res = await fetch('/api/cibil-scan', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...cibilForm, visitorId }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        setCibilInputError(data.error || 'Capital readiness calculation could not be completed.');
+        return;
+      }
+      setCibilResult(data.report);
+    } catch {
+      setCibilInputError('Could not reach the readiness calculation service.');
+    } finally {
+      setIsScanningCibil(false);
+    }
+  };
 
   const handleAnalyzeDocument = async (e: React.FormEvent) => {
     e.preventDefault();
     setDocInputError('');
     let sourceText = docText.trim();
     if (docFile && docFile.size > 2 * 1024 * 1024) {
-      setDocInputError('Please choose a text file smaller than 2 MB.');
+      setDocInputError('Select a text file smaller than 2 MB.');
       return;
     }
     if (!sourceText && docFile) {
-      const isTextFile = /(^text\/)|(csv)|(json)/i.test(docFile.type) || /\.(txt|csv|json)$/i.test(docFile.name);
-      if (!isTextFile) {
-        setDocInputError('This version does not extract PDF, DOCX or image contents. Paste the actual contract text in Option B so the assessment is based on the document itself.');
+      const isText =
+        /(^text\/)|(csv)|(json)/i.test(docFile.type) || /\.(txt|csv|json)$/i.test(docFile.name);
+      if (!isText) {
+        setDocInputError('Paste extracted clause text directly for PDF/DOCX agreements.');
         return;
       }
       setIsExtractingDocument(true);
-      try { sourceText = (await docFile.text()).trim(); } catch {
-        setDocInputError('The selected text file could not be read. Paste the contract text directly.');
+      try {
+        sourceText = (await docFile.text()).trim();
+      } catch {
+        setDocInputError('Unable to read the selected file.');
         return;
       } finally {
         setIsExtractingDocument(false);
       }
     }
     if (sourceText.length < 80) {
-      setDocInputError('Please provide enough of the actual contract text for a meaningful document-specific assessment.');
+      setDocInputError('Enter at least 80 characters of commercial agreement text to screen.');
       return;
     }
     setIsAnalyzingDoc(true);
@@ -200,111 +149,33 @@ export default function LiveAssessmentsPage({ visitorId, onOpenAssessment }: Liv
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           documentText: sourceText,
-          fileName: docFile?.name || 'Pasted Agreement Text',
-          visitorId
-        })
+          fileName: docFile?.name || 'Commercial Clause Extract',
+          visitorId,
+        }),
       });
       const data = await res.json();
       if (!res.ok || !data.success) {
-        setDocInputError(data.error || 'The contract could not be assessed from the supplied text.');
+        setDocInputError(data.error || 'Contract exposure screen could not be completed.');
         return;
       }
       setDocResult(data.analysis);
-      setDocInputError('');
-    } catch (err) {
-      console.error(err);
-      setDocInputError('The contract assessment could not be completed. Please try again.');
+    } catch {
+      setDocInputError('Unable to run contract exposure screening right now.');
     } finally {
       setIsAnalyzingDoc(false);
     }
   };
-  const handleDownloadContractReport = async () => {
-    if (!docResult || isDownloadingContractReport) return;
-    setIsDownloadingContractReport(true);
-    setDocInputError('');
-    try {
-      const response = await fetch('/api/report/pdf', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          title: 'Contract Risk Review',
-          documentName: docResult.fileName,
-          analysis: {
-            fileName: docResult.fileName,
-            riskScore: docResult.riskScore,
-            riskLevel: docResult.riskLevel,
-            summary: docResult.summary,
-            clauses: Array.isArray(docResult.clauses) ? docResult.clauses : [],
-            recommendations: Array.isArray(docResult.recommendations) ? docResult.recommendations : []
-          },
-          generatedAt: new Date().toISOString()
-        })
-      });
-      if (!response.ok) throw new Error('PDF generation failed.');
-      const blob = await response.blob();
-      const url = URL.createObjectURL(blob);
-      const linkEl = document.createElement('a');
-      linkEl.href = url;
-      linkEl.download = 'Navigalex-Contract-Risk-Report.pdf';
-      document.body.appendChild(linkEl);
-      linkEl.click();
-      linkEl.remove();
-      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    } catch (err) {
-      console.error('Contract report download failed:', err);
-      setDocInputError('Unable to generate the personalized PDF report. Please try again.');
-    } finally {
-      setIsDownloadingContractReport(false);
-    }
-  };
 
-  const handleScanCibil = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const required = Object.values(cibilForm);
-    if (required.some((value) => value === '')) { setCibilInputError('Enter all five figures before running the calculation.'); return; }
-    setCibilInputError('');
-    setIsScanningCibil(true);
-    try {
-      const res = await fetch('/api/cibil-scan', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...cibilForm, visitorId })
-      });
-      const data = await res.json();
-      if (!res.ok || !data.success) {
-        setCibilInputError(data.error || 'The banking assessment could not be calculated.');
-        return;
-      }
-      setCibilResult(data.report);
-      setCibilInputError('');
-    } catch (err) {
-      console.error(err);
-      setCibilInputError('The banking assessment could not be completed.');
-    } finally {
-      setIsScanningCibil(false);
-    }
-  };
   const handleRunDiagnostic = async (e: React.FormEvent) => {
     e.preventDefault();
     setDiagnosticInputError('');
     if (!diagnosticIndustry || !diagnosticRevenue) {
-      setDiagnosticInputError('Select the industry and revenue range before running the assessment.');
+      setDiagnosticInputError('Select both industry sector and annual revenue scale.');
       return;
     }
-    let sourceText = diagnosticNotes.trim();
-    if (!sourceText && diagnosticFile) {
-      const isTextFile = /(^text\/)|(csv)|(json)/i.test(diagnosticFile.type) || /\.(txt|csv|json)$/i.test(diagnosticFile.name);
-      if (!isTextFile) {
-        setDiagnosticInputError('This version does not extract PDF or Excel files. Paste the actual financial and operating facts into the text box so the report is based on real inputs.');
-        return;
-      }
-      try { sourceText = (await diagnosticFile.text()).trim(); } catch {
-        setDiagnosticInputError('The supporting text file could not be read. Paste the figures directly.');
-        return;
-      }
-    }
+    const sourceText = diagnosticNotes.trim();
     if (sourceText.length < 40) {
-      setDiagnosticInputError('Enter the actual financial and operating facts you want assessed. The system will not generate a report from preset assumptions.');
+      setDiagnosticInputError('Provide at least 40 characters of operating and financial context.');
       return;
     }
     setIsRunningDiagnostic(true);
@@ -315,501 +186,561 @@ export default function LiveAssessmentsPage({ visitorId, onOpenAssessment }: Liv
         body: JSON.stringify({
           industry: diagnosticIndustry,
           revenue: diagnosticRevenue,
-          serviceType: 'Business Health Assessment',
+          serviceType: 'Executive Readiness Scoping',
           financialSummary: sourceText,
-          visitorId
-        })
+          visitorId,
+        }),
       });
       const data = await res.json();
       if (!res.ok || !data.success) {
-        setDiagnosticInputError(data.error || 'The business assessment could not be generated.');
+        setDiagnosticInputError(data.error || 'Executive health diagnostic could not be generated.');
         return;
       }
       setDiagnosticResult(data.assessment);
-    } catch (err) {
-      console.error(err);
-      setDiagnosticInputError('The business assessment could not be completed. Please try again.');
+    } catch {
+      setDiagnosticInputError('Unable to reach the executive diagnostic engine.');
     } finally {
       setIsRunningDiagnostic(false);
     }
   };
 
+  const bookBenchmarkBriefing = () => {
+    if (!benchmarkSummary) return;
+    const gaps = benchmarkSummary.weakest.map((w) => w.title).join(', ');
+    onOpenAssessment(
+      `Blind Benchmark Readiness Briefing — Score: ${benchmarkSummary.pct}% (${benchmarkSummary.posture.label})\nPriority Pillar: ${benchmarkSummary.priorityPillar.title}\nFocus Gaps: ${gaps || 'Balanced governance review'}\nRequested: Complimentary 30-minute discovery call.`
+    );
+  };
+
   return (
+    <section className="mx-auto max-w-6xl space-y-10 px-4 py-12 sm:px-6 sm:py-16">
+      {/* Page Header */}
+      <header className="mx-auto max-w-4xl space-y-3 text-center">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-blue-800">
+          Advisory-First Executive Diagnostics
+        </span>
+        <h1 className="text-3xl font-extrabold tracking-tight text-slate-950 sm:text-5xl">
+          Live AI Financial &amp; Commercial Assessments
+        </h1>
+        <p className="mx-auto max-w-2xl text-base leading-relaxed text-slate-600">
+          Benchmark your governance posture, stress-test debt-service readiness, or screen commercial exposure—culminating in a complimentary 30-minute Practice Lead briefing.
+        </p>
+      </header>
 
-          <div className="py-16 px-6 max-w-7xl mx-auto space-y-20">
-            <div className="text-center max-w-3xl mx-auto space-y-3">
-              <span className="text-xs font-bold text-blue-600 uppercase tracking-widest">COMMERCIAL-GRADE WORKING ENGINES</span>
-              <h2 className="text-3xl sm:text-5xl font-extrabold text-slate-900">Live AI Financial & Commercial Assessments</h2>
-              <p className="text-slate-600">Assess real contracts, check loan readiness, and generate an instant business diagnostic report.</p>
+      {/* Clean Tab Selector (Prevents Visual Overload) */}
+      <div
+        role="tablist"
+        aria-label="Executive assessment modules"
+        className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4"
+      >
+        {(
+          [
+            { id: 'benchmark', label: 'Blind Readiness Benchmark', sub: '6-pillar governance posture', icon: BarChart3 },
+            { id: 'dscr', label: 'Capital & DSCR Readiness', sub: 'Lender coverage & working capital', icon: Landmark },
+            { id: 'contract', label: 'Contract Risk Screen', sub: 'Indemnity & payment terms', icon: FileText },
+            { id: 'health', label: 'Executive Health Brief', sub: 'Tailored operational review', icon: Activity },
+          ] as const
+        ).map((tab) => {
+          const Icon = tab.icon;
+          const active = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setActiveTab(tab.id)}
+              className={`flex items-start gap-3 rounded-2xl border p-4 text-left transition ${
+                active
+                  ? 'border-blue-700 bg-blue-700 text-white shadow-md'
+                  : 'border-slate-200 bg-white text-slate-800 hover:border-blue-300 hover:bg-slate-50'
+              }`}
+            >
+              <span
+                className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
+                  active ? 'bg-white/15 text-white' : 'bg-blue-50 text-blue-700'
+                }`}
+              >
+                <Icon className="h-4 w-4" />
+              </span>
+              <span className="min-w-0">
+                <span className="block text-sm font-bold leading-snug">{tab.label}</span>
+                <span className={`mt-0.5 block text-xs ${active ? 'text-blue-100' : 'text-slate-500'}`}>
+                  {tab.sub}
+                </span>
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* ─── TAB 1: BLIND READINESS BENCHMARK ─── */}
+      {activeTab === 'benchmark' && (
+        <section className="space-y-6 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 animate-fadeIn">
+          <div className="flex flex-col gap-3 border-b border-slate-100 pb-5 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <span className="text-xs font-bold uppercase tracking-wider text-blue-700">
+                Blind Benchmark Assessment · No Sensitive Figures Required
+              </span>
+              <h2 className="mt-1 text-2xl font-extrabold text-slate-950">
+                Executive Governance &amp; Capital Readiness Scorecard
+              </h2>
+              <p className="mt-1 text-sm text-slate-600">
+                Rate each operational dimension below to calibrate your readiness posture against institutional expectations.
+              </p>
             </div>
+            <div className="shrink-0 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-semibold text-slate-700">
+              {answeredCount} of {BLIND_BENCHMARK_DIMENSIONS.length} dimensions scored
+            </div>
+          </div>
 
-            <div className="navigalex-card rounded-2xl p-4 sm:p-5 border border-slate-200 bg-white shadow-sm">
-              <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-                {[
-                  ["01", "Free assessment", "Identify the issue from your own inputs."],
-                  ["02", "Small paid diagnostic", "Deepen the finding with the records relevant to the issue."],
-                  ["03", "Defined project", "Move into a clearly scoped advisory engagement."],
-                  ["04", "Recurring advisory", "Continue support only where ongoing monitoring is useful."]
-                ].map(([step, title, description]) => (
-                  <div key={step} className="rounded-xl bg-slate-50 border border-slate-200 p-3">
-                    <span className="text-[10px] font-extrabold text-blue-700">{step}</span>
-                    <strong className="block text-xs font-bold text-slate-900 mt-1">{title}</strong>
-                    <span className="block text-[11px] text-slate-600 leading-relaxed mt-1">{description}</span>
+          <div className="grid gap-4 md:grid-cols-2">
+            {BLIND_BENCHMARK_DIMENSIONS.map((dim, idx) => (
+              <div key={dim.id} className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
+                <div>
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-blue-700">
+                    0{idx + 1} · {dim.title}
+                  </span>
+                  <p className="mt-1 text-sm font-semibold text-slate-900">{dim.question}</p>
+                </div>
+                <div className="space-y-2">
+                  {dim.options.map((opt) => {
+                    const chosen = scores[dim.id] === opt.score;
+                    return (
+                      <button
+                        key={opt.score}
+                        type="button"
+                        aria-pressed={chosen}
+                        onClick={() => setScores((prev) => ({ ...prev, [dim.id]: opt.score }))}
+                        className={`flex w-full items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-left text-xs transition ${
+                          chosen
+                            ? 'border-blue-700 bg-blue-700 font-semibold text-white'
+                            : 'border-slate-200 bg-white text-slate-700 hover:border-blue-300'
+                        }`}
+                      >
+                        <span>{opt.label}</span>
+                        <span
+                          className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                            chosen ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'
+                          }`}
+                        >
+                          {opt.posture}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {benchmarkSummary && (
+            <div className="rounded-2xl border border-blue-200 bg-slate-950 p-6 text-white space-y-5">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <span className="text-xs font-bold uppercase tracking-wider text-blue-300">
+                    {benchmarkComplete ? 'Complete Blind Benchmark Posture' : 'Preliminary Benchmark Posture'}
+                  </span>
+                  <h3 className="mt-1 text-2xl font-extrabold">
+                    Readiness Index: {benchmarkSummary.pct}% · {benchmarkSummary.posture.label}
+                  </h3>
+                  <p className="mt-1 text-sm text-slate-300">
+                    Recommended Lead Pillar: <strong className="text-white">{benchmarkSummary.priorityPillar.title}</strong>
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={bookBenchmarkBriefing}
+                  className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white hover:bg-blue-500"
+                >
+                  <CalendarClock className="h-4 w-4" />
+                  Book 30-Min Readiness Briefing
+                </button>
+              </div>
+              {benchmarkSummary.weakest.length > 0 && (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {benchmarkSummary.weakest.map((gap) => (
+                    <div key={gap.id} className="rounded-xl border border-slate-800 bg-slate-900 p-3.5 text-xs">
+                      <span className="font-bold text-amber-300">Priority Remediation Area:</span>
+                      <p className="mt-1 font-semibold text-white">{gap.title}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* ─── TAB 2: BANK & CAPITAL DSCR READINESS ─── */}
+      {activeTab === 'dscr' && (
+        <section
+          id="bank-dscr-scanner"
+          className="space-y-6 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 animate-fadeIn"
+        >
+          <div className="border-b border-slate-100 pb-5">
+            <span className="text-xs font-bold uppercase tracking-wider text-emerald-700">
+              Capital Efficiency · Indicative Debt-Service Screening
+            </span>
+            <h2 className="mt-1 text-2xl font-extrabold text-slate-950">
+              Bank &amp; Institutional Funding Readiness Calculator
+            </h2>
+            <p className="mt-1 text-sm text-slate-600">
+              Evaluate indicative DSCR, facility share, and overdue receivables intensity ahead of a lender or board capital discussion.
+            </p>
+          </div>
+
+          <form onSubmit={handleScanCibil} className="grid gap-5 sm:grid-cols-2">
+            <div>
+              <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-700">
+                Annual Business Turnover (₹ Cr)
+              </label>
+              <input
+                type="number"
+                step="any"
+                value={cibilForm.turnover}
+                onChange={(e) => setCibilForm({ ...cibilForm, turnover: e.target.value })}
+                placeholder="e.g. 25"
+                className="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-900 focus:border-emerald-600 focus:bg-white focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-700">
+                Total Monthly Loan EMIs (₹ Lakhs)
+              </label>
+              <input
+                type="number"
+                step="any"
+                value={cibilForm.monthlyEmi}
+                onChange={(e) => setCibilForm({ ...cibilForm, monthlyEmi: e.target.value })}
+                placeholder="e.g. 8.5"
+                className="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-900 focus:border-emerald-600 focus:bg-white focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-700">
+                Sanctioned CC / OD Limit (₹ Cr)
+              </label>
+              <input
+                type="number"
+                step="any"
+                value={cibilForm.ccLimit}
+                onChange={(e) => setCibilForm({ ...cibilForm, ccLimit: e.target.value })}
+                placeholder="e.g. 4.0"
+                className="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-900 focus:border-emerald-600 focus:bg-white focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-700">
+                Overdue Receivables &gt; 90 Days (₹ Lakhs)
+              </label>
+              <input
+                type="number"
+                step="any"
+                value={cibilForm.overdueDebtors}
+                onChange={(e) => setCibilForm({ ...cibilForm, overdueDebtors: e.target.value })}
+                placeholder="e.g. 60"
+                className="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-900 focus:border-emerald-600 focus:bg-white focus:outline-none"
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-700">
+                Annual Operating Profit / EBITDA (₹ Cr)
+              </label>
+              <input
+                type="number"
+                step="any"
+                min="0"
+                value={cibilForm.annualOperatingProfit}
+                onChange={(e) =>
+                  setCibilForm({ ...cibilForm, annualOperatingProfit: e.target.value })
+                }
+                placeholder="e.g. 3.2"
+                className="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-900 focus:border-emerald-600 focus:bg-white focus:outline-none"
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <button
+                type="submit"
+                disabled={isScanningCibil}
+                className="w-full rounded-xl bg-emerald-700 py-3.5 text-sm font-bold text-white transition hover:bg-emerald-800 disabled:opacity-60"
+              >
+                {isScanningCibil ? 'Computing Capital Readiness…' : 'Calculate Indicative Readiness Posture'}
+              </button>
+            </div>
+            {cibilInputError && (
+              <div role="alert" className="sm:col-span-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">
+                {cibilInputError}
+              </div>
+            )}
+          </form>
+
+          {cibilResult && (
+            <div className="space-y-4 rounded-2xl border border-slate-200 bg-slate-50 p-5">
+              <div className="grid gap-3 sm:grid-cols-3">
+                <div className="rounded-xl border border-slate-200 bg-white p-4">
+                  <span className="text-[11px] font-bold uppercase text-slate-500">Indicative DSCR</span>
+                  <span className="mt-1 block text-lg font-extrabold text-blue-700">{cibilResult.calculatedDscr}</span>
+                </div>
+                <div className="rounded-xl border border-slate-200 bg-white p-4">
+                  <span className="text-[11px] font-bold uppercase text-slate-500">Annualised EMI</span>
+                  <span className="mt-1 block text-lg font-extrabold text-slate-900">{cibilResult.annualEmi}</span>
+                </div>
+                <div className="rounded-xl border border-slate-200 bg-white p-4">
+                  <span className="text-[11px] font-bold uppercase text-slate-500">Overdue Receivables Share</span>
+                  <span className="mt-1 block text-lg font-extrabold text-slate-900">{cibilResult.overdueReceivablesShareOfTurnover}</span>
+                </div>
+              </div>
+              <div className="space-y-1.5">
+                {(cibilResult.observations || []).map((obs: string, idx: number) => (
+                  <div key={idx} className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white p-3 text-xs text-slate-700">
+                    <AlertCircle className="h-4 w-4 shrink-0 text-amber-600" />
+                    <span>{obs}</span>
                   </div>
                 ))}
               </div>
+              <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-[11px] text-amber-900">
+                {cibilResult.calculationDisclaimer || 'Indicative screening only. Confirm with a qualified finance professional.'}
+              </p>
+              <button
+                type="button"
+                onClick={() =>
+                  onOpenAssessment(
+                    `Capital & Lender Readiness Briefing — Indicative DSCR: ${cibilResult.calculatedDscr}; Overdue Share: ${cibilResult.overdueReceivablesShareOfTurnover}`
+                  )
+                }
+                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-blue-700 px-5 py-3 text-sm font-bold text-white hover:bg-blue-800"
+              >
+                Book Complimentary 30-Min Capital &amp; vCFO Briefing <ArrowRight className="h-4 w-4" />
+              </button>
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* ─── TAB 3: CONTRACT RISK SCREEN ─── */}
+      {activeTab === 'contract' && (
+        <section
+          id="contract-risk-scanner"
+          className="space-y-6 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 animate-fadeIn"
+        >
+          <div className="border-b border-slate-100 pb-5">
+            <span className="text-xs font-bold uppercase tracking-wider text-blue-700">
+              Commercial Risk Governance · Agreement Screening
+            </span>
+            <h2 className="mt-1 text-2xl font-extrabold text-slate-950">
+              Commercial Contract Exposure Screen
+            </h2>
+            <p className="mt-1 text-sm text-slate-600">
+              Screen indemnity, limitation of liability, payment triggers, and termination clauses before executive sign-off.
+            </p>
+          </div>
+
+          <form onSubmit={handleAnalyzeDocument} className="space-y-5">
+            <div className="rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 p-5 text-center">
+              <input
+                id="contract-file-upload-live"
+                type="file"
+                accept=".txt,.csv,.json"
+                onChange={(e) => setDocFile(e.target.files?.[0] || null)}
+                className="hidden"
+              />
+              <label htmlFor="contract-file-upload-live" className="flex cursor-pointer flex-col items-center gap-1.5">
+                <Upload className="h-6 w-6 text-blue-700" />
+                <span className="text-sm font-bold text-slate-800">
+                  {docFile ? docFile.name : 'Upload TXT/CSV contract extract (optional)'}
+                </span>
+                <span className="text-xs text-slate-500">Or paste commercial clauses directly below</span>
+              </label>
             </div>
 
-            {/* LIVE 1: Contract & Agreement Risk Analyzer */}
-            <section id="contract-risk-scanner" className="navigalex-card scroll-mt-24 rounded-2xl p-4 sm:p-10 shadow-xl border-t-4 border-blue-600 space-y-8">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-6">
-                <div>
-                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-bold mb-2">
-                    <FileText className="w-3.5 h-3.5" /> LIVE COMMERCIAL ENGINE
-                  </div>
-                  <h3 className="text-2xl font-bold text-slate-900">1. Contract & Document Risk Scanner</h3>
-                  <p className="text-xs text-slate-600 mt-1">Upload any client MSA, vendor order, or contract clause to detect uncapped indemnity, penalty traps, and unfair termination terms.</p>
-                </div>
-                <div className="hidden sm:block text-xs text-slate-500">
-                  Upload a real agreement or paste the clause you want reviewed.
-                </div>
+            <textarea
+              rows={5}
+              value={docText}
+              onChange={(e) => setDocText(e.target.value)}
+              placeholder="Paste indemnity, limitation of liability, payment milestones, or termination clauses…"
+              className="w-full rounded-xl border border-slate-300 bg-slate-50 p-4 text-sm text-slate-900 focus:border-blue-600 focus:bg-white focus:outline-none"
+            />
+
+            <button
+              type="submit"
+              disabled={isAnalyzingDoc || isExtractingDocument || (!docText.trim() && !docFile)}
+              className="w-full rounded-xl bg-blue-700 py-3.5 text-sm font-bold text-white transition hover:bg-blue-800 disabled:opacity-50"
+            >
+              {isAnalyzingDoc || isExtractingDocument
+                ? 'Screening Commercial Exposure…'
+                : 'Screen Commercial Clauses'}
+            </button>
+
+            {docInputError && (
+              <div role="alert" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">
+                {docInputError}
               </div>
+            )}
+          </form>
 
-              {/* WHY PICK THIS PRODUCT GUIDE */}
-              <div className="p-4 bg-blue-50/70 border border-blue-200 rounded-xl space-y-2">
-                <span className="text-xs font-bold text-blue-900 uppercase">💡 What this assessment provides</span>
-                <p className="text-xs text-slate-700 leading-relaxed">
-                  <strong>Best fit:</strong> Teams reviewing customer, vendor or service agreements where commercial exposure matters.<br />
-                  <strong>What it checks:</strong> Liability, indemnity, payment, termination, IP, jurisdiction and dispute terms actually present in the supplied text.<br />
-                  <strong>Commercial value:</strong> Gives you a document-specific risk summary and negotiation actions before you decide whether to sign.
-                </p>
+          {docResult && (
+            <div className="space-y-4 rounded-2xl border border-slate-200 bg-slate-50 p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-base font-bold text-slate-950">Exposure Summary · {docResult.fileName}</h3>
+                </div>
+                <span className="rounded-full border border-rose-200 bg-rose-50 px-3 py-1 text-xs font-bold text-rose-800">
+                  {docResult.riskScore} · {docResult.riskLevel}
+                </span>
               </div>
-
-              <form onSubmit={handleAnalyzeDocument} className="space-y-6">
-                {/* File Upload Zone */}
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-2">Option A: Upload agreement text (TXT or CSV)</label>
-                  <div className="border-2 border-dashed border-slate-300 rounded-xl p-6 text-center hover:border-blue-500 transition-colors bg-slate-50">
-                    <input 
-                      type="file" 
-                      onChange={e => setDocFile(e.target.files?.[0] || null)}
-                      className="hidden" 
-                      id="contract-file-upload-live"
-                      accept=".txt,.csv,.json"
-                    />
-                    <label htmlFor="contract-file-upload-live" className="cursor-pointer flex flex-col items-center gap-2">
-                      <Upload className="w-8 h-8 text-blue-600" />
-                      <span className="text-sm font-bold text-slate-800">
-                        {docFile ? docFile.name : "Click to browse or drop agreement file here"}
-                      </span>
-                      <span className="text-xs text-slate-500">For PDF/DOCX/image contracts, paste the extracted text below. Text files and CSV are read directly.</span>
-                    </label>
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-2">Option B: Or Paste Clause / Contract Text</label>
-                  <textarea 
-                    rows={4}
-                    value={docText}
-                    onChange={e => setDocText(e.target.value)}
-                    placeholder="Paste indemnity, limitation of liability, payment terms, or termination clauses here..."
-                    className="w-full bg-slate-50 border border-slate-300 rounded-xl p-4 text-sm text-slate-900 focus:outline-none focus:border-blue-600"
-                  ></textarea>
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={isAnalyzingDoc || (!docText.trim() && !docFile)}
-                  className="w-full flex items-center justify-center gap-3 py-4 text-sm font-bold text-white bg-blue-600 hover:bg-blue-500 rounded-xl shadow-lg transition-all disabled:opacity-50 cursor-pointer"
-                >
-                  {isExtractingDocument ? (
-                    <>
-                      <Activity className="w-4 h-4 animate-spin" />
-                      <span>Reading selected file...</span>
-                    </>
-                  ) : (
-                    <>
-                      <span>Scan Contract For Hidden Risks</span>
-                      <ArrowRight className="w-4 h-4" />
-                    </>
-                  )}
-                </button>
-                {docInputError && (
-                  <div className="rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 text-xs text-amber-900" role="alert">
-                    {docInputError}
-                  </div>
-                )}
-
-              </form>
-
-              {/* Live Contract Scan Results */}
-              {docResult && (
-                <div className="mt-8 p-6 bg-slate-50 border border-slate-300 rounded-xl space-y-6 animate-fadeIn">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-4">
-                    <div>
-                      <h4 className="text-base font-bold text-slate-900">Your Contract Risk Summary</h4>
-                      <p className="text-xs text-slate-500">Reviewed document: {docResult.fileName}</p>
-                    </div>
-                    <span className="px-3.5 py-1 rounded-full bg-rose-100 border border-rose-300 text-rose-800 text-xs font-bold">
-                      {docResult.riskScore} - {docResult.riskLevel}
-                    </span>
-                  </div>
-
-                  <div className="rounded-xl bg-white border border-slate-200 p-4">
-                    <h5 className="text-xs font-bold uppercase tracking-wider text-blue-700 mb-2">Executive Summary</h5>
-                    <p className="text-sm text-slate-700 leading-relaxed">{docResult.summary}</p>
-                  </div>
-
-                  <div className="space-y-3">
-                    <h5 className="text-xs font-bold uppercase tracking-wider text-rose-700 flex items-center gap-1.5">
-                      <AlertTriangle className="w-4 h-4" /> Key Findings
-                    </h5>
-                    <div className="space-y-2">
-                      {(docResult.clauses || []).slice(0, 3).map((c: string, idx: number) => (
-                        <div key={idx} className="p-3 bg-white border border-rose-200 rounded-lg text-xs text-slate-800 shadow-sm flex items-start gap-2">
-                          <span className="text-rose-600 font-bold shrink-0">{idx + 1}.</span>
-                          <span>{c}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="space-y-3">
-                    <h5 className="text-xs font-bold uppercase tracking-wider text-emerald-700 flex items-center gap-1.5">
-                      <CheckCircle2 className="w-4 h-4" /> Recommended Actions
-                    </h5>
-                    <div className="space-y-2">
-                      {(docResult.recommendations || []).slice(0, 3).map((r: string, idx: number) => (
-                        <div key={idx} className="p-3 bg-white border border-emerald-200 rounded-lg text-xs text-slate-800 shadow-sm flex items-start gap-2">
-                          <span className="text-emerald-600 font-bold shrink-0">{idx + 1}.</span>
-                          <span>{r}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="flex flex-col sm:flex-row gap-3 pt-2 border-t border-slate-200">
-                    <button
-                      type="button"
-                      onClick={handleDownloadContractReport}
-                      disabled={isDownloadingContractReport}
-                      className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-60 px-4 py-3 text-xs font-bold text-white transition-colors"
-                    >
-                      <Download className="w-4 h-4" />
-                      {isDownloadingContractReport ? 'Generating Personalized PDF...' : 'Download Personalized PDF'}
-                    </button>
-                    <a
-                      href={getFreeToolHandoffUrl('contract-43b-h')}
-                      className="flex-1 inline-flex items-center justify-center rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 px-4 py-3 text-xs font-bold text-blue-800 transition-colors text-center"
-                    >
-                      Check MSME payment timing
-                    </a>
-                  </div>
-
-                  <p className="text-[11px] text-slate-500">
-                    The page shows a concise decision summary. Download the personalized PDF for the detailed findings and actions.
+              <p className="rounded-xl border border-slate-200 bg-white p-4 text-sm leading-relaxed text-slate-700">
+                {docResult.summary}
+              </p>
+              {(docResult.clauses || []).length > 0 && (
+                <div className="space-y-2">
+                  <p className="flex items-center gap-1.5 text-xs font-bold uppercase text-rose-700">
+                    <AlertTriangle className="h-4 w-4" /> Priority Clause Findings
                   </p>
-                  <CommercialPath path={COMMERCIAL_PATHS.contract} onOpenAssessment={onOpenAssessment} />
+                  {docResult.clauses.slice(0, 4).map((clause: string, idx: number) => (
+                    <div key={idx} className="rounded-lg border border-slate-200 bg-white p-3 text-xs text-slate-800">
+                      {idx + 1}. {clause}
+                    </div>
+                  ))}
                 </div>
               )}
-            </section>
+              <button
+                type="button"
+                onClick={() =>
+                  onOpenAssessment(
+                    `Commercial Contract Briefing — Document: ${docResult.fileName} (${docResult.riskScore} · ${docResult.riskLevel})`
+                  )
+                }
+                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-blue-700 px-5 py-3 text-sm font-bold text-white hover:bg-blue-800"
+              >
+                Book 30-Min Commercial Risk Briefing <ArrowRight className="h-4 w-4" />
+              </button>
+            </div>
+          )}
+        </section>
+      )}
 
-            {/* LIVE 2: Bank Loan Readiness Calculator */}
-            <section id="bank-dscr-scanner" className="navigalex-card scroll-mt-24 rounded-2xl p-8 sm:p-10 shadow-xl border-t-4 border-emerald-600 space-y-8">
-              <div className="border-b border-slate-200 pb-6">
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold mb-2">
-                  <Landmark className="w-3.5 h-3.5" /> LIVE BANKING ENGINE
-                </div>
-                <h3 className="text-2xl font-bold text-slate-900">2. Bank Loan Readiness Calculator</h3>
-                <p className="text-xs text-slate-600 mt-1">Calculate DSCR and review the relationship between operating profit, debt service, borrowing and overdue receivables.</p>
-              </div>
-
-              {/* WHY PICK THIS PRODUCT GUIDE */}
-              <div className="p-4 bg-emerald-50/70 border border-emerald-200 rounded-xl space-y-2">
-                <span className="text-xs font-bold text-emerald-900 uppercase">💡 Why pick this product?</span>
-                <p className="text-xs text-slate-700 leading-relaxed">
-                  <strong>Best fit:</strong> Businesses preparing or reviewing a bank borrowing package using their own financial figures.<br />
-                  <strong>What it checks:</strong> DSCR and the relationship between operating profit, debt service, borrowing and overdue receivables based on your inputs.<br />
-                  <strong>Commercial value:</strong> Helps you prepare a clearer lender discussion from the numbers you supply.
-                </p>
-              </div>
-
-              <form onSubmit={handleScanCibil} className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-2">Annual Business Turnover (₹ in Crores)</label>
-                  <input 
-                    type="number" 
-                    step="any"
-                    value={cibilForm.turnover}
-                    onChange={e => setCibilForm({...cibilForm, turnover: e.target.value})}
-                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm text-slate-900 font-bold focus:outline-none focus:border-emerald-600"
-                  />
-                  <span className="text-[11px] text-slate-500 mt-1 block">e.g. 15 for ₹15 Crores annual sales</span>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-2">Total Monthly Loan EMIs (₹ in Lakhs)</label>
-                  <input 
-                    type="number" 
-                    step="any"
-                    value={cibilForm.monthlyEmi}
-                    onChange={e => setCibilForm({...cibilForm, monthlyEmi: e.target.value})}
-                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm text-slate-900 font-bold focus:outline-none focus:border-emerald-600"
-                  />
-                  <span className="text-[11px] text-slate-500 mt-1 block">e.g. 4.5 for ₹4.5 Lakhs monthly EMI outflow</span>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-2">Existing Bank Cash Credit / OD Limit (₹ in Crores)</label>
-                  <input 
-                    type="number" 
-                    step="any"
-                    value={cibilForm.ccLimit}
-                    onChange={e => setCibilForm({...cibilForm, ccLimit: e.target.value})}
-                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm text-slate-900 font-bold focus:outline-none focus:border-emerald-600"
-                  />
-                  <span className="text-[11px] text-slate-500 mt-1 block">e.g. 2.5 for ₹2.5 Crores sanctioned limit</span>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-2">Overdue Receivables Stuck &gt; 90 Days (₹ in Lakhs)</label>
-                  <input 
-                    type="number" 
-                    step="any"
-                    value={cibilForm.overdueDebtors}
-                    onChange={e => setCibilForm({...cibilForm, overdueDebtors: e.target.value})}
-                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm text-slate-900 font-bold focus:outline-none focus:border-emerald-600"
-                  />
-                  <span className="text-[11px] text-slate-500 mt-1 block">e.g. 45 for ₹45 Lakhs payments delayed over 90 days</span>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-2">Annual Operating Profit (INR in Crores)</label>
-                  <input
-                    type="number"
-                    step="any"
-                    min="0"
-                    value={cibilForm.annualOperatingProfit}
-                    onChange={e => setCibilForm({...cibilForm, annualOperatingProfit: e.target.value})}
-                    placeholder="e.g. 2.1"
-                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm text-slate-900 font-bold focus:outline-none focus:border-emerald-600"
-                  />
-                  <span className="text-[11px] text-slate-500 mt-1 block">Required for a real DSCR calculation; no operating-profit assumption is applied.</span>
-                </div>
-
-                <div className="sm:col-span-2">
-                  <button
-                    type="submit"
-                    disabled={isScanningCibil}
-                    className="w-full py-4 text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-500 rounded-xl shadow-lg transition-all cursor-pointer"
-                  >
-                    {isScanningCibil ? "Calculating Banking Coverage..." : "Run Free Bank Readiness Diagnostic"}
-                  </button>
-                </div>
-                {cibilInputError && (
-                  <div className="sm:col-span-2 rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 text-xs text-amber-900" role="alert">
-                    {cibilInputError}
-                  </div>
-                )}
-
-              </form>
-
-              {/* Bank Readiness Result */}
-              {cibilResult && (
-                <div className="p-6 bg-slate-50 border border-slate-300 rounded-xl space-y-4 animate-fadeIn">
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <div className="p-4 bg-white rounded-xl border border-slate-200">
-                      <span className="text-xs text-slate-500 block uppercase font-bold">Calculated DSCR</span>
-                      <span className="text-lg font-bold text-blue-700 mt-1 block">{cibilResult.calculatedDscr}</span>
-                    </div>
-                    <div className="p-4 bg-white rounded-xl border border-slate-200">
-                      <span className="text-xs text-slate-500 block uppercase font-bold">Operating Profit Used</span>
-                      <span className="text-lg font-bold text-slate-900 mt-1 block">{cibilResult.annualOperatingProfit}</span>
-                    </div>
-                    <div className="p-4 bg-white rounded-xl border border-slate-200">
-                      <span className="text-xs text-slate-500 block uppercase font-bold">Annualized EMI</span>
-                      <span className="text-lg font-bold text-slate-900 mt-1 block">{cibilResult.annualEmi}</span>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div className="p-4 bg-white rounded-xl border border-slate-200 text-xs text-slate-700">
-                      <strong className="block text-slate-900 mb-1">CC/OD share of turnover</strong>
-                      {cibilResult.ccLimitShareOfTurnover}
-                    </div>
-                    <div className="p-4 bg-white rounded-xl border border-slate-200 text-xs text-slate-700">
-                      <strong className="block text-slate-900 mb-1">Overdue receivables share of turnover</strong>
-                      {cibilResult.overdueReceivablesShareOfTurnover}
-                    </div>
-                  </div>
-
-                  <div className="pt-2">
-                    <h5 className="text-xs font-bold text-slate-700 uppercase mb-2">Calculated observations:</h5>
-                    <div className="space-y-1.5">
-                      {(cibilResult.observations || []).map((p: string, i: number) => (
-                        <div key={i} className="text-xs text-slate-700 p-2.5 bg-white border border-slate-200 rounded-lg flex items-center gap-2">
-                          <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
-                          <span>{p}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  <p className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-3">{cibilResult.calculationDisclaimer || 'Indicative screening only. This is not a lender approval or credit decision. Have the figures reviewed by a qualified finance professional.'}</p>
-                  <CommercialPath path={COMMERCIAL_PATHS.lenderready} onOpenAssessment={onOpenAssessment} />
-                </div>
-              )}
-            </section>
-
-            {/* LIVE 3: Comprehensive Business Health & P&L Diagnostic */}
-            <section className="navigalex-card rounded-2xl p-8 sm:p-10 shadow-xl border-t-4 border-indigo-600 space-y-8">
-              <div className="border-b border-slate-200 pb-6">
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold mb-2">
-                  <Activity className="w-3.5 h-3.5" /> LIVE BUSINESS ASSESSMENT
-                </div>
-                <h3 className="text-2xl font-bold text-slate-900">3. Business Health Assessment</h3>
-                <p className="text-xs text-slate-600 mt-1">Provide your actual operating and financial facts to generate a business-specific management assessment.</p>
-              </div>
-
-              {/* WHY PICK THIS PRODUCT GUIDE */}
-              <div className="p-4 bg-indigo-50/70 border border-indigo-200 rounded-xl space-y-2">
-                <span className="text-xs font-bold text-indigo-900 uppercase">💡 Why pick this product?</span>
-                <p className="text-xs text-slate-700 leading-relaxed">
-                  <strong>Best fit:</strong> Management teams willing to provide actual operating and financial facts for a business-specific review.<br />
-                  <strong>What it checks:</strong> Cash conversion, controls, collections, debt and operating issues supported by the facts you provide.<br />
-                  <strong>Commercial value:</strong> Produces a prioritized action list linked to the information available in your assessment.
-                </p>
-              </div>
-
-              <form onSubmit={handleRunDiagnostic} className="space-y-6">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                  <div>
-                    <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-2">Industry Sector</label>
-                    <select 
-                      value={diagnosticIndustry}
-                      onChange={e => setDiagnosticIndustry(e.target.value)}
-                      className="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm text-slate-900 font-medium focus:outline-none focus:border-indigo-600"
-                    >
-                      <option value="" disabled>Select an industry</option>
-                      <option>Manufacturing & Engineering</option>
-                      <option>Exporters & International Trade</option>
-                      <option>Distributors & Wholesale Trading</option>
-                      <option>Schools, Colleges & Education</option>
-                      <option>Real Estate, Construction & Property</option>
-                      <option>NBFC & Fintech Vendors</option>
-                      <option>Healthcare, Clinics & Hospitals</option>
-                      <option>Professional Services & IT Agencies</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-2">Annual Revenue Range</label>
-                    <select 
-                      value={diagnosticRevenue}
-                      onChange={e => setDiagnosticRevenue(e.target.value)}
-                      className="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm text-slate-900 font-medium focus:outline-none focus:border-indigo-600"
-                    >
-                      <option value="" disabled>Select a revenue range</option>
-                      <option>&lt; ₹1 Cr (Early Stage)</option>
-                      <option>₹1 Cr - ₹5 Cr</option>
-                      <option>₹5 Cr - ₹25 Cr (MSME Growth)</option>
-                      <option>₹25 Cr - ₹100 Cr (Mid-Corporate)</option>
-                      <option>₹100 Cr+ (Enterprise)</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-2">Optional supporting text (TXT/CSV)</label>
-                  <div className="border-2 border-dashed border-slate-300 rounded-xl p-4 text-center hover:border-indigo-500 transition-colors bg-slate-50">
-                    <input 
-                      type="file" 
-                      onChange={e => setDiagnosticFile(e.target.files?.[0] || null)}
-                      className="hidden" 
-                      id="diagnostic-file-upload" accept=".txt,.csv,.json"
-                    />
-                    <label htmlFor="diagnostic-file-upload" className="cursor-pointer flex items-center justify-center gap-2">
-                      <Upload className="w-4 h-4 text-indigo-600" />
-                      <span className="text-xs font-bold text-slate-700">
-                        {diagnosticFile ? diagnosticFile.name : "Attach TXT/CSV supporting data"}
-                      </span>
-                    </label>
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-2">Actual financial & operating facts</label>
-                  <textarea
-                    rows={6}
-                    value={diagnosticNotes}
-                    onChange={e => setDiagnosticNotes(e.target.value)}
-                    placeholder="Example: Revenue ₹18 Cr; EBITDA ₹2.1 Cr; receivables ₹3.4 Cr; bank debt ₹4.2 Cr; top customer concentration 28%; two approval points for purchases; any known collection, contract or control issue..."
-                    className="w-full bg-slate-50 border border-slate-300 rounded-xl p-4 text-sm text-slate-900 focus:outline-none focus:border-indigo-600"
-                  />
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={isRunningDiagnostic}
-                  className="w-full py-4 text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-500 rounded-xl shadow-lg transition-all cursor-pointer"
-                >
-                  {isRunningDiagnostic ? "Compiling Executive Health Scan..." : "Generate Business Health Assessment"}
-                </button>
-                {diagnosticInputError && (
-                  <div className="rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 text-xs text-amber-900" role="alert">
-                    {diagnosticInputError}
-                  </div>
-                )}
-
-              </form>
-
-              {diagnosticResult && (
-                <div className="p-6 bg-slate-50 border border-slate-300 rounded-xl space-y-6 animate-fadeIn">
-                  <div className="border-b border-slate-200 pb-3">
-                    <h4 className="font-bold text-slate-900">Business Assessment Summary</h4>
-                    <p className="text-xs text-slate-500">{diagnosticResult.industry} | {diagnosticResult.revenue}</p>
-                  </div>
-
-                  <div className="rounded-xl bg-white border border-slate-200 p-4">
-                    <h5 className="text-xs font-bold uppercase tracking-wider text-blue-700 mb-2">Executive Summary</h5>
-                    <p className="text-sm text-slate-700 leading-relaxed">{diagnosticResult.report.executiveSummary}</p>
-                  </div>
-
-                  <div className="space-y-2">
-                    <h5 className="text-xs font-bold text-rose-700 uppercase">Key Findings:</h5>
-                    {(diagnosticResult.report.keyFindings || []).map((f: string, i: number) => (
-                      <div key={i} className="p-2.5 bg-white border border-slate-200 rounded-lg text-xs text-slate-800 flex items-start gap-2">
-                        <span className="text-rose-600 font-bold shrink-0">{i + 1}.</span>
-                        <span>{f}</span>
-                      </div>
-                    ))}
-                  </div>
-
-                  <div className="space-y-2">
-                    <h5 className="text-xs font-bold text-emerald-700 uppercase">Recommended Actions:</h5>
-                    {(diagnosticResult.report.actionSteps || []).map((a: string, i: number) => (
-                      <div key={i} className="p-2.5 bg-white border border-slate-200 rounded-lg text-xs text-slate-800 flex items-start gap-2">
-                        <span className="text-emerald-600 font-bold shrink-0">{i + 1}.</span>
-                        <span>{a}</span>
-                      </div>
-                    ))}
-                  </div>
-
-                  {(diagnosticResult.report.dataGaps || []).length > 0 && (
-                    <div className="rounded-xl bg-amber-50 border border-amber-200 p-4">
-                      <h5 className="text-xs font-bold uppercase tracking-wider text-amber-800 mb-2">Data to tighten the assessment</h5>
-                      <div className="space-y-1">
-                        {diagnosticResult.report.dataGaps.map((g: string, i: number) => (
-                          <div key={i} className="text-xs text-amber-900">• {g}</div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                  <CommercialPath path={COMMERCIAL_PATHS.controlcfo} onOpenAssessment={onOpenAssessment} />
-                </div>
-              )}
-            </section>
+      {/* ─── TAB 4: ENTERPRISE HEALTH BRIEF ─── */}
+      {activeTab === 'health' && (
+        <section className="space-y-6 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 animate-fadeIn">
+          <div className="border-b border-slate-100 pb-5">
+            <span className="text-xs font-bold uppercase tracking-wider text-indigo-700">
+              Cross-Pillar Transformation · AI-Assisted Scoping
+            </span>
+            <h2 className="mt-1 text-2xl font-extrabold text-slate-950">
+              Executive Business Health Assessment
+            </h2>
+            <p className="mt-1 text-sm text-slate-600">
+              Provide key operational facts (avoid confidential IDs) to receive an AI-structured diagnostic brief and data-gap checklist.
+            </p>
           </div>
+
+          <form onSubmit={handleRunDiagnostic} className="space-y-4">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <select
+                value={diagnosticIndustry}
+                onChange={(e) => setDiagnosticIndustry(e.target.value)}
+                aria-label="Industry sector"
+              >
+                <option value="" disabled>Select industry sector</option>
+                <option>Manufacturing &amp; Engineering</option>
+                <option>Exporters &amp; International Trade</option>
+                <option>Distributors &amp; Wholesale</option>
+                <option>Real Estate, Infrastructure &amp; Construction</option>
+                <option>Financial Services &amp; Fintech</option>
+                <option>Healthcare &amp; Life Sciences</option>
+                <option>Technology &amp; Professional Services</option>
+              </select>
+
+              <select
+                value={diagnosticRevenue}
+                onChange={(e) => setDiagnosticRevenue(e.target.value)}
+                aria-label="Annual revenue scale"
+              >
+                <option value="" disabled>Select annual revenue scale</option>
+                <option>&lt; ₹5 Cr</option>
+                <option>₹5 Cr – ₹25 Cr</option>
+                <option>₹25 Cr – ₹100 Cr</option>
+                <option>₹100 Cr – ₹250 Cr</option>
+                <option>₹250 Cr+</option>
+              </select>
+            </div>
+
+            <textarea
+              rows={5}
+              value={diagnosticNotes}
+              onChange={(e) => setDiagnosticNotes(e.target.value)}
+              placeholder="e.g. Revenue ₹48 Cr; EBITDA margin compressed by 220 bps; 90-day receivables rising; ERP rollout delayed by 4 months…"
+              className="w-full rounded-xl border border-slate-300 bg-slate-50 p-4 text-sm text-slate-900 focus:border-indigo-600 focus:bg-white focus:outline-none"
+            />
+
+            <button
+              type="submit"
+              disabled={isRunningDiagnostic}
+              className="w-full rounded-xl bg-indigo-700 py-3.5 text-sm font-bold text-white transition hover:bg-indigo-800 disabled:opacity-60"
+            >
+              {isRunningDiagnostic ? 'Synthesising Executive Brief…' : 'Generate Executive Health Brief'}
+            </button>
+
+            {diagnosticInputError && (
+              <div role="alert" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">
+                {diagnosticInputError}
+              </div>
+            )}
+          </form>
+
+          {diagnosticResult && (
+            <div className="space-y-4 rounded-2xl border border-slate-200 bg-slate-50 p-5">
+              <h3 className="text-base font-bold text-slate-950">
+                Executive Brief · {diagnosticResult.industry} ({diagnosticResult.revenue})
+              </h3>
+              <p className="rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-700">
+                {diagnosticResult.report.executiveSummary}
+              </p>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="rounded-xl border border-slate-200 bg-white p-4">
+                  <p className="text-xs font-bold uppercase text-rose-700">Key Findings</p>
+                  <ul className="mt-2 space-y-1.5 text-xs text-slate-700">
+                    {(diagnosticResult.report.keyFindings || []).map((f: string, idx: number) => (
+                      <li key={idx}>• {f}</li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="rounded-xl border border-slate-200 bg-white p-4">
+                  <p className="text-xs font-bold uppercase text-emerald-700">Recommended Actions</p>
+                  <ul className="mt-2 space-y-1.5 text-xs text-slate-700">
+                    {(diagnosticResult.report.actionSteps || []).map((a: string, idx: number) => (
+                      <li key={idx} className="flex items-start gap-1.5">
+                        <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-700" />
+                        <span>{a}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() =>
+                  onOpenAssessment(
+                    `Executive Health Assessment Briefing — ${diagnosticResult.industry} (${diagnosticResult.revenue})\nSummary: ${diagnosticResult.report.executiveSummary}`
+                  )
+                }
+                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-blue-700 px-5 py-3 text-sm font-bold text-white hover:bg-blue-800"
+              >
+                Book 30-Min Discovery Call on These Findings <ArrowRight className="h-4 w-4" />
+              </button>
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* Advisory Guardrail Note */}
+      <div className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-xs leading-relaxed text-slate-600">
+        <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-blue-700" />
+        <span>
+          All benchmark scores and diagnostic tools are executive scoping aids aligned with corporate governance best practices (SOX, IFRS, US GAAP, ESG). They do not constitute statutory audit opinions, legal advice, or lending commitments.
+        </span>
+      </div>
+    </section>
   );
 }

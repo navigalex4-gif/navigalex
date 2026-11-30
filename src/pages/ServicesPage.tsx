@@ -98,7 +98,7 @@ export default function ServicesPage({ onInquiry, onNavigateTab }: ServicesPageP
         <p className="text-base leading-relaxed text-slate-600">
           {recommendedModule
             ? 'Review what this scope covers, how long it takes, and book a quick 30-minute call to agree details.'
-            : 'We lead with business results — tighter cash flow, stronger controls, clearer decisions, and projects back on track — linking vCFO, ERM, and PMO work together.'}
+            : 'We lead with business results — tighter cash flow, dependable back-office ops, stronger controls, clear decisions, and IT & web systems built cleanly.'}
         </p>
         <p className="text-xs font-medium text-slate-500 pt-1">
           Aligned with {REGULATORY_STANDARDS.map((s) => s.code).join(' · ')}
@@ -196,9 +196,9 @@ export default function ServicesPage({ onInquiry, onNavigateTab }: ServicesPageP
               [
                 ['all', 'All areas'],
                 ['resilience', 'Controls & Risk'],
-                ['capital', 'Cash & Capital'],
+                ['capital', 'Cash & Back-Office'],
                 ['growth', 'Growth & Board'],
-                ['delivery', 'Projects & IT'],
+                ['delivery', 'PMO, IT & Web'],
               ] as const
             ).map(([id, label]) => (
               <button
@@ -222,7 +222,7 @@ export default function ServicesPage({ onInquiry, onNavigateTab }: ServicesPageP
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search cash, SOX, PMO, IFRS…"
+              placeholder="Search cash, back-office, web dev, SOX…"
               aria-label="Search advisory capabilities"
               className="w-full min-w-0 py-1.5 text-xs text-[#0b1536] outline-none"
             />
@@ -339,7 +339,7 @@ export default function ServicesPage({ onInquiry, onNavigateTab }: ServicesPageP
       )}
 
       <p className="rounded-2xl border border-[#e3eaf9] bg-[#f7f9ff] p-5 text-xs leading-relaxed text-slate-600">
-        <strong className="text-[#0b1536]">Scope note:</strong> Navigalex provides business, finance, risk, and PMO advisory within written client scopes. Support for SOX, IFC, IFRS, US GAAP, and ESG prepares management teams; statutory audits, legal representation, and tax filings remain outside scope unless carried out by licensed practitioners under separate engagement.
+        <strong className="text-[#0b1536]">Scope note:</strong> Navigalex provides business advisory, finance, back-office operations, risk, PMO, and IT/web delivery within written client scopes. Support for SOX, IFC, IFRS, US GAAP, and ESG prepares management teams; statutory audits, legal representation, and formal tax filings remain outside scope unless carried out by licensed practitioners under separate engagement.
       </p>
     </section>
   );

@@ -1,6 +1,8 @@
 import {
+  Briefcase,
   ChartNoAxesCombined,
   FileText,
+  Globe,
   Landmark,
   Layers,
   ShieldCheck,
@@ -90,21 +92,21 @@ export const ADVISORY_PILLARS: AdvisoryPillar[] = [
   {
     id: 'capital',
     title: 'Capital Efficiency & Financial Clarity',
-    shortTitle: 'Cash & Capital',
-    badge: 'vCFO & Finance',
-    outcomeHeadline: 'Free up trapped cash and walk into bank meetings with numbers that hold up.',
+    shortTitle: 'Cash & Back-Office',
+    badge: 'vCFO & Back-Office',
+    outcomeHeadline: 'Free up trapped cash, run smooth back-office ops, and meet lenders prepared.',
     outcomeSummary:
-      'We replace spreadsheet guesswork with rolling cash visibility, cost optimisation, faster customer collections, and reporting aligned to IFRS and US GAAP.',
+      'We combine rolling cash visibility, cost optimisation, and IFRS / US GAAP discipline with reliable day-to-day back-office support—bookkeeping, AP/AR, reconciliations, and timely MIS.',
     mechanisms: [
       'vCFO advisory & cash planning',
+      'Back-office AP/AR, reconciliations & MIS',
       'Working-capital & cost optimisation',
-      'Bank & lender readiness',
-      'IFRS & US GAAP reporting alignment',
+      'Bank readiness & IFRS / US GAAP close',
     ],
     regulatoryTags: ['IFRS', 'US GAAP', 'Statutory compliance'],
     anonymizedCaseSummary:
-      'Built a 13-week rolling cash plan and overdue-receivables tracker for an industrial group, freeing working capital before facility renewal.',
-    synergyPair: 'Feeds straight into ERM & board plans',
+      'Built a 13-week rolling cash plan, standardised month-end MIS close, and tightened overdue collections for an industrial group ahead of facility renewal.',
+    synergyPair: 'Feeds clean numbers into ERM & IT tools',
     Icon: Wallet,
   },
   {
@@ -130,21 +132,21 @@ export const ADVISORY_PILLARS: AdvisoryPillar[] = [
   {
     id: 'delivery',
     title: 'Project Delivery & Digital Governance',
-    shortTitle: 'Projects & IT',
-    badge: 'PMO & IT Risk',
-    outcomeHeadline: 'Get delayed programs back on schedule and cut friction across your tools.',
+    shortTitle: 'PMO, IT & Web',
+    badge: 'PMO, IT & Web Dev',
+    outcomeHeadline: 'Get delayed programs moving, build modern web tools, and tighten IT controls.',
     outcomeSummary:
-      'We reset slipping baselines, bring clear accountability to vendors, and tighten IT controls so software projects actually deliver what was promised.',
+      'We reset slipping project baselines, build dependable business websites, client portals, and internal web apps, and put clean IT controls around your systems.',
     mechanisms: [
       'PMO governance & baseline reset',
-      'Digital workflow optimisation',
-      'IT General Controls (ITGC)',
-      'Vendor & third-party oversight',
+      'Custom web dev, client portals & dashboards',
+      'IT General Controls (ITGC) & cloud hygiene',
+      'API integrations & vendor oversight',
     ],
     regulatoryTags: ['SOX / ITGC', 'ESG', 'Digital governance'],
     anonymizedCaseSummary:
       'Successfully restructured project baselines, RAID tracking, and vendor accountability for a multi-million-dollar digital transformation program.',
-    synergyPair: 'Protects capital budgets & strategic timelines',
+    synergyPair: 'Turns back-office routines into fast web workflows',
     Icon: Layers,
   },
 ];
@@ -159,6 +161,16 @@ export const SYNERGY_PATHWAYS: SynergyPathway[] = [
       'Our cash-flow and margin work feeds straight into your risk register and approval limits—so finance and risk teams pull in the same direction.',
     outcome: 'Fewer surprises in working capital, approvals, and audit reviews.',
     recommendedModuleId: 'financial-clarity',
+  },
+  {
+    id: 'backoffice-web',
+    from: 'Back-Office Ops',
+    to: 'IT & Web Systems',
+    headline: 'Smooth daily ops meet custom web tools',
+    description:
+      'Instead of chasing loose spreadsheets across teams, our back-office specialists partner with our web developers to build simple client portals, dashboards, and automated workflows.',
+    outcome: 'Cleaner month-end closes, fewer manual errors, and tools fitted around your business.',
+    recommendedModuleId: 'it-web-development',
   },
   {
     id: 'pmo-strategy',
@@ -312,6 +324,32 @@ export const ADVISORY_MODULES: AdvisoryModule[] = [
     benchmarkRoute: 'dscr',
   },
   {
+    id: 'back-office-ops',
+    pillarId: 'capital',
+    pillarTitle: 'Capital Efficiency & Financial Clarity',
+    title: 'Managed Back-Office, Finance Ops & MIS Desk',
+    badge: 'Back-Office Ops',
+    problemHook: 'Daily bookkeeping, vendor bills, payroll ops, or monthly MIS steal leadership time',
+    tagline: 'Keep accounts payable, receivables, reconciliations, and monthly MIS running like clockwork.',
+    summary:
+      'Dedicated remote back-office operations for day-to-day bookkeeping, AP/AR processing, bank and vendor reconciliations, payroll coordination, and clean monthly MIS packs.',
+    outcomes: [
+      'Clean monthly books closed on schedule with reconciled bank and vendor balances',
+      'Consistent monthly MIS, cash-ageing packs, and statutory compliance trackers',
+      'Fewer manual bottlenecks across invoicing, expense approvals, and vendor payouts',
+    ],
+    mechanisms: ['AP/AR & bank reconciliations', 'Monthly MIS & close checklists', 'Payroll & compliance tracking'],
+    deliverables: ['Structured daily/weekly ops desk', 'Monthly MIS & ageing report', 'Compliance reminder calendar'],
+    regulatoryAlignment: ['Statutory compliance', 'IFRS', 'US GAAP'],
+    caseProof: 'Standardised multi-location AP/AR workflows and month-end MIS reporting, cutting close cycles without adding full-time overhead.',
+    crossPillarSynergy: 'Feeds reliable numbers straight into vCFO cash planning, ERM checks, and live web dashboards.',
+    clientInputs: 'Accounting software access, invoice approval workflow, and recurring statutory due dates.',
+    timeframe: '2-week setup or ongoing desk',
+    exclusions: 'Operational back-office and MIS support; statutory audits and formal tax filings remain with licensed auditors or tax counsel.',
+    Icon: Briefcase,
+    benchmarkRoute: 'health',
+  },
+  {
     id: 'growth-governance',
     pillarId: 'growth',
     pillarTitle: 'Growth Strategy & Boardroom Decisions',
@@ -408,8 +446,33 @@ export const ADVISORY_MODULES: AdvisoryModule[] = [
     crossPillarSynergy: 'Supports SOX control strength and cleaner vCFO reporting.',
     clientInputs: 'Workflow description, sample outputs, and process-owner session (no logins needed).',
     timeframe: '5–7 working days',
-    exclusions: 'Advisory review; not penetration testing, custom software build, or IT helpdesk support.',
+    exclusions: 'Process and ITGC advisory review; custom websites, portals, and full software builds are scoped separately under our IT & Web Development desk.',
     Icon: Layers,
+  },
+  {
+    id: 'it-web-development',
+    pillarId: 'delivery',
+    pillarTitle: 'Project Delivery & Digital Governance',
+    title: 'IT Systems, Custom Web Dev & Client Portals',
+    badge: 'IT & Web Dev',
+    problemHook: 'You need a clean website, custom client portal, internal dashboard, or connected IT workflows',
+    tagline: 'Design, build, and maintain fast business websites, custom web apps, portals, and API links.',
+    summary:
+      'End-to-end IT and web engineering paired with PMO discipline—covering responsive company websites, client self-service portals, MIS dashboards, system integrations, and ongoing support.',
+    outcomes: [
+      'A crisp, fast corporate website or web application fitted to how customers actually buy',
+      'Custom client portals and internal dashboards connecting finance, back-office ops, and CRM tools',
+      'Clean, maintainable code with practical security hygiene and predictable ongoing support',
+    ],
+    mechanisms: ['Full-stack web & portal builds', 'API & ERP/CRM integrations', 'Cloud setup & ongoing support'],
+    deliverables: ['Responsive UI & web build', 'Workflow & API integrations', 'Deployment guide & support plan'],
+    regulatoryAlignment: ['ITGC', 'Data security hygiene', 'Digital governance'],
+    caseProof: 'Delivered a unified client portal and MIS dashboard tying billing ops to live project milestones, ending manual status chasing.',
+    crossPillarSynergy: 'Turns manual back-office trackers, ERM logs, and vCFO reports into live software.',
+    clientInputs: 'Goals, user flows, brand assets, and any existing tools or APIs to connect.',
+    timeframe: '2–6 weeks by milestone',
+    exclusions: 'Built against written sprint milestones and NDA; independent SOC 2 / ISO audit certification stays with accredited assessors.',
+    Icon: Globe,
   },
 ];
 
@@ -420,6 +483,10 @@ export const SERVICE_HANDOFFS: Record<string, string> = {
   'business-health': 'financial-clarity',
   'controlcfo-sprint': 'financial-clarity',
   'funding-readiness': 'funding-readiness',
+  'back-office-ops': 'back-office-ops',
+  'back-office': 'back-office-ops',
+  'finance-ops': 'back-office-ops',
+  'mis-bookkeeping': 'back-office-ops',
   'contract-collections': 'contract-collections',
   'contract-to-cash': 'contract-collections',
   'contract-43b-h': 'contract-collections',
@@ -439,6 +506,10 @@ export const SERVICE_HANDOFFS: Record<string, string> = {
   'strategy-growth-sprint': 'strategy-sprint',
   'project-delivery-review': 'project-delivery',
   'digital-workflow-review': 'digital-workflow-review',
+  'it-web-development': 'it-web-development',
+  'web-development': 'it-web-development',
+  'web-dev': 'it-web-development',
+  'it-services': 'it-web-development',
 };
 
 export interface ScopingBottleneck {
@@ -568,6 +639,44 @@ export const SCOPING_BOTTLENECKS: ScopingBottleneck[] = [
     ],
     benchmarkFocus: 'PMO & Digital Governance',
   },
+  {
+    id: 'back-office-ops',
+    label: 'Back-Office, Bookkeeping & MIS',
+    strapline: 'Daily AP/AR, reconciliations, payroll ops, or late month-end reports',
+    pillarId: 'capital',
+    moduleId: 'back-office-ops',
+    synergyNote: 'Pairs dependable daily finance ops with vCFO insight and automated workflows.',
+    diagnosticQuestions: [
+      'Which daily tasks—vendor bills, bank reconciliations, payroll support, or MIS packs—pull focus away from growth?',
+      'Do monthly books and ageing schedules close on a fixed date without manual firefighting?',
+      'Are recurring statutory compliance due dates tracked cleanly in one shared owner sheet?',
+    ],
+    roadmap30_60_90: [
+      'Days 1–30: Document daily AP/AR steps, clear backlog items, and lock a close calendar',
+      'Days 31–60: Run steady bookkeeping, reconciliations, and statutory compliance reminders',
+      'Days 61–90: Deliver reliable monthly MIS feeds directly into vCFO reviews and web dashboards',
+    ],
+    benchmarkFocus: 'Back-Office & MIS Reliability',
+  },
+  {
+    id: 'it-web-dev',
+    label: 'IT Systems & Web Development',
+    strapline: 'Company websites, client portals, MIS dashboards, or custom API workflows',
+    pillarId: 'delivery',
+    moduleId: 'it-web-development',
+    synergyNote: 'Combines clean web engineering with PMO milestones and ITGC security hygiene.',
+    diagnosticQuestions: [
+      'Are you launching or refreshing a website, building a client/vendor portal, or automating manual work?',
+      'Which accounting, CRM, or back-office systems need to share live data cleanly?',
+      'What launch timeline, hosting setup, and ongoing maintenance plan fit your team?',
+    ],
+    roadmap30_60_90: [
+      'Days 1–30: Confirm UX wireframes, technical architecture, and fixed sprint milestones',
+      'Days 31–60: Build responsive web screens, portals, and system integrations with weekly demos',
+      'Days 61–90: Launch with QA checks, security hygiene, clean handover docs, and support',
+    ],
+    benchmarkFocus: 'IT & Web Delivery',
+  },
 ];
 
 export const BRIEFING_TIME_WINDOWS = [
@@ -627,13 +736,13 @@ export const BLIND_BENCHMARK_DIMENSIONS: BenchmarkDimension[] = [
   },
   {
     id: 'reporting-standards',
-    title: 'Reporting & Compliance',
+    title: 'Back-Office Close, MIS & Compliance',
     pillarId: 'capital',
-    question: 'How smooth is your close across statutory compliance, IFRS, US GAAP, or ESG?',
+    question: 'How smooth are daily bookkeeping, MIS close, statutory compliance, IFRS, US GAAP, or ESG?',
     options: [
-      { score: 1, label: 'Year-end rush with frequent last-minute adjustments', posture: 'Bottlenecked' },
-      { score: 2, label: 'Core filings on time, but multi-standard or ESG tracking lags', posture: 'Catching up' },
-      { score: 3, label: 'Clean, timely close aligned with IFRS / US GAAP & ESG', posture: 'Board-ready' },
+      { score: 1, label: 'Books lag behind with frequent last-minute adjustments', posture: 'Bottlenecked' },
+      { score: 2, label: 'Core filings happen on time, though MIS or multi-standard prep lags', posture: 'Catching up' },
+      { score: 3, label: 'Timely monthly MIS close aligned cleanly with IFRS / US GAAP & ESG', posture: 'Board-ready' },
     ],
   },
   {
@@ -660,13 +769,13 @@ export const BLIND_BENCHMARK_DIMENSIONS: BenchmarkDimension[] = [
   },
   {
     id: 'pmo-digital',
-    title: 'Projects & IT Controls',
+    title: 'Projects, IT & Web Tools',
     pillarId: 'delivery',
-    question: 'How reliably do big projects, ERP tools, and IT controls stay on track?',
+    question: 'How reliably do projects, company web portals, and IT controls support daily work?',
     options: [
-      { score: 1, label: 'Deadlines slip and teams fall back on manual spreadsheets', posture: 'At risk' },
-      { score: 2, label: 'Progress is tracked, though vendors and ITGC lag behind', posture: 'Needs reset' },
-      { score: 3, label: 'Live baseline & RAID tracking with tested IT controls', posture: 'On track' },
+      { score: 1, label: 'Deadlines slip and teams still rely on disconnected spreadsheets', posture: 'At risk' },
+      { score: 2, label: 'Tools work in silos, though web workflows, vendors, and ITGC lag behind', posture: 'Needs reset' },
+      { score: 3, label: 'Clean portals and project baselines backed by tested IT controls', posture: 'On track' },
     ],
   },
 ];

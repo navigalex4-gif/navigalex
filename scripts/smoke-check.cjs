@@ -46,6 +46,8 @@ assert(app.includes('spaceship-hero-glow') && app.includes('#1438f5'), 'website 
 assert(framework.includes('SOX') && framework.includes('ESG') && framework.includes('IFRS') && framework.includes('US GAAP'), 'regulatory standards SOX, ESG, IFRS, and US GAAP are prominently represented');
 assert(framework.includes('Stronger Controls & Operational Resilience') && framework.includes('Capital Efficiency & Financial Clarity') && framework.includes('Growth Strategy & Boardroom Decisions') && framework.includes('Project Delivery & Digital Governance'), 'four outcome-led advisory pillars are defined cleanly');
 assert(framework.includes('vCFO Advisory') && framework.includes('ERM & Controls') && framework.includes('PMO Governance'), 'cross-disciplinary synergy between vCFO, ERM, and PMO is highlighted');
+assert(framework.includes('Managed Back-Office, Finance Ops & MIS Desk') && framework.includes('IT Systems, Custom Web Dev & Client Portals'), 'back-office operations and IT/web development services are included cleanly');
+assert(server.includes('Managed Back-Office, Finance Ops & MIS Desk') && server.includes('IT Systems, Custom Web Dev & Client Portals'), 'bot chat catalogue covers back-office ops and IT/web development');
 assert(framework.includes('multi-million-dollar digital transformation program'), 'anonymized engagement proof points are integrated');
 
 // ─── Financial Genie Executive Scoping Engine ───

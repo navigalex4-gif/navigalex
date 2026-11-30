@@ -43,13 +43,19 @@ const ENTERPRISE_SCALES = [
 const REGULATORY_OPTIONS = ['SOX / IFC', 'IFRS / US GAAP', 'ESG', 'Statutory compliance'] as const;
 
 const QUICK_PROMPTS = [
+  'We need reliable back-office & MIS support',
+  'Looking for custom IT & web development',
   'How do vCFO and ERM work together?',
-  'Our transformation project is slipping',
-  'Help us get SOX & IFRS ready',
 ] as const;
 
 function matchBottleneckFromText(raw: string): ScopingBottleneck | null {
   const q = raw.toLowerCase();
+  if (/(back[- ]?office|bookkeeping|payroll|ap\/ar|reconciliation|mis\b|accounting ops|admin support|shared services)/.test(q)) {
+    return SCOPING_BOTTLENECKS.find((b) => b.id === 'back-office-ops') ?? null;
+  }
+  if (/(web dev|website|web app|portal|custom software|api integration|dashboard|frontend|backend|it services|ui\/ux)/.test(q)) {
+    return SCOPING_BOTTLENECKS.find((b) => b.id === 'it-web-dev') ?? null;
+  }
   if (/(invoice|overdue|late payment|receivable|collection|contract|clause)/.test(q)) {
     return SCOPING_BOTTLENECKS.find((b) => b.id === 'contract-receivables') ?? null;
   }
@@ -316,7 +322,7 @@ export default function GenieWorkspace({ onOpenAssessment, onNavigateTab }: Geni
                 </button>
               </div>
 
-              <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
                 {SCOPING_BOTTLENECKS.map((item, idx) => (
                   <button
                     key={item.id}

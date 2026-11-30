@@ -408,14 +408,14 @@ export default function App() {
               <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:items-center">
                 <div>
                   <p className="text-xs font-bold tracking-wide text-[#1438f5]">
-                    Corporate Advisory &amp; Governance
+                    Advisory, Back-Office &amp; IT Delivery
                   </p>
                   <h1 className="mt-4 text-4xl font-extrabold tracking-tight text-[#0b1536] sm:text-6xl leading-[1.06]">
                     Finance, risk and delivery.{' '}
                     <span className="text-[#1438f5]">Moving as one.</span>
                   </h1>
                   <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">
-                    Navigalex works beside CFOs, promoters, and boards—turning tight cash flow, control gaps, and stalled projects into calm, measurable progress.
+                    Navigalex works beside founders, CFOs, and boards—bringing together financial clarity, strong controls, dependable back-office operations, and IT &amp; web delivery under one roof.
                   </p>
 
                   <div className="mt-8 flex flex-wrap gap-3">
@@ -459,16 +459,16 @@ export default function App() {
 
                   <div className="space-y-3 border-y border-[#eef2fb] py-4 text-sm">
                     <div>
-                      <p className="font-bold text-[#0b1536]">vCFO &amp; Cash Clarity</p>
-                      <p className="text-xs text-slate-600">13-week liquidity, cost optimisation &amp; IFRS / US GAAP readiness</p>
+                      <p className="font-bold text-[#0b1536]">vCFO, Cash &amp; Back-Office Ops</p>
+                      <p className="text-xs text-slate-600">13-week liquidity, bookkeeping &amp; MIS, IFRS / US GAAP readiness</p>
                     </div>
                     <div>
                       <p className="font-bold text-[#0b1536]">ERM &amp; Stronger Controls</p>
                       <p className="text-xs text-slate-600">Process resilience, internal audit walkthroughs &amp; SOX / IFC prep</p>
                     </div>
                     <div>
-                      <p className="font-bold text-[#0b1536]">PMO &amp; Digital Governance</p>
-                      <p className="text-xs text-slate-600">Baseline resets, RAID tracking &amp; ITGC hygiene</p>
+                      <p className="font-bold text-[#0b1536]">PMO, IT &amp; Web Delivery</p>
+                      <p className="text-xs text-slate-600">Project recovery, ITGC hygiene, business websites &amp; client portals</p>
                     </div>
                   </div>
 
@@ -566,7 +566,7 @@ export default function App() {
                 <div className="max-w-2xl">
                   <p className="text-xs font-bold text-[#1438f5]">Working together</p>
                   <h2 className="mt-1 text-2xl font-extrabold text-[#0b1536] sm:text-3xl">
-                    Why vCFO, ERM, and PMO sit under one roof
+                    Why vCFO, back-office ops, risk, and IT sit under one roof
                   </h2>
                   <p className="mt-2 text-sm text-slate-600">
                     Click any link below to see how one team’s work strengthens the next.
@@ -658,7 +658,7 @@ export default function App() {
                       Want a quick benchmark before we talk?
                     </h2>
                     <p className="text-sm leading-relaxed text-slate-600">
-                      Take our 3-minute blind readiness check across cash, controls, reporting, and project delivery. Zero sensitive figures needed.
+                      Take our 3-minute blind readiness check across cash, back-office MIS, controls, and IT delivery. Zero sensitive figures needed.
                     </p>
                   </div>
                   <button
@@ -674,8 +674,8 @@ export default function App() {
                   {[
                     { n: '01', t: 'Discover', d: 'A 30-minute conversation to understand what is stuck and why.' },
                     { n: '02', t: 'Scope', d: 'Clear deliverables, inputs, timeline, and fees agreed in writing.' },
-                    { n: '03', t: 'Deliver', d: 'Practical cash, control, or PMO work built around your team.' },
-                    { n: '04', t: 'Review', d: 'Walk through findings together and hand over clean next steps.' },
+                    { n: '03', t: 'Deliver', d: 'Hands-on finance, back-office, control, PMO, or web delivery built around your team.' },
+                    { n: '04', t: 'Review', d: 'Walk through findings together and support steady ongoing run.' },
                   ].map((step) => (
                     <div key={step.n} className="rounded-2xl border border-[#e3eaf9] bg-white p-5">
                       <span className="text-xs font-bold text-[#1438f5]">{step.n}</span>
@@ -736,7 +736,7 @@ export default function App() {
                 },
                 {
                   title: 'Complimentary 30-minute discovery call',
-                  desc: 'Talk through priorities with a practice lead and confirm whether a joined-up vCFO, ERM, or PMO approach helps.',
+                  desc: 'Talk through priorities with a practice lead and confirm whether finance, back-office ops, ERM, PMO, or IT/web delivery fits best.',
                 },
                 {
                   title: 'Agree written scope & fixed commercials',
@@ -773,7 +773,7 @@ export default function App() {
                 Practical corporate advisory, built to work together
               </h1>
               <p className="mx-auto max-w-2xl text-sm leading-relaxed text-slate-600">
-                Navigalex connects finance, risk, strategy, and project governance so leadership teams spend less time reconciling silos and more time moving forward.
+                Navigalex connects finance, back-office operations, risk, strategy, PMO, and web engineering so leadership teams spend less time managing silos and more time moving forward.
               </p>
             </div>
 
@@ -781,15 +781,15 @@ export default function App() {
               {[
                 {
                   title: 'Plain-spoken & outcome-led',
-                  desc: 'We focus on cash clarity, stronger controls, and reliable delivery rather than jargon-heavy reports.',
+                  desc: 'We focus on cash clarity, smooth operations, stronger controls, and dependable delivery rather than jargon-heavy reports.',
                 },
                 {
-                  title: 'Connected across pillars',
-                  desc: 'vCFO numbers, ERM priorities, and PMO schedules live in one coordinated plan.',
+                  title: 'Connected across teams',
+                  desc: 'vCFO numbers, back-office MIS, ERM priorities, and IT & web workflows sit inside one coordinated plan.',
                 },
                 {
                   title: 'Clear scope limits',
-                  desc: 'We support SOX, IFC, IFRS, US GAAP, and ESG readiness while leaving statutory audits and legal filings to licensed counsel.',
+                  desc: 'We support SOX, IFC, IFRS, US GAAP, ESG readiness, daily ops, and web builds while leaving statutory audits and legal filings to licensed counsel.',
                 },
               ].map((card) => (
                 <article
@@ -1072,7 +1072,7 @@ export default function App() {
                 <span className="text-sm font-extrabold text-[#0b1536]">NAVIGALEX</span>
               </button>
               <p className="max-w-sm leading-relaxed text-slate-600">
-                Corporate advisory across finance, risk, strategy, and project delivery — helping leadership teams work as one.
+                Corporate advisory, back-office operations, PMO, and IT &amp; web delivery — helping leadership teams work as one.
               </p>
             </div>
 
@@ -1130,7 +1130,7 @@ export default function App() {
           <div className="border-t border-[#e4eaf8] pt-5 flex flex-col justify-between gap-2 text-[11px] text-slate-500 sm:flex-row">
             <p>© {new Date().getFullYear()} Navigalex Corporate Advisory. All rights reserved.</p>
             <p>
-              Advisory covers finance, ERM, controls, strategy &amp; PMO within written scope — not statutory audit, legal advice, or tax filing.
+              Advisory covers finance, back-office ops, ERM, controls, strategy, PMO &amp; IT/web builds within written scope — not statutory audit, legal advice, or tax filing.
             </p>
           </div>
         </div>
@@ -1178,7 +1178,7 @@ export default function App() {
             </div>
             <div className="space-y-2.5 text-xs leading-relaxed text-slate-600">
               <p>
-                Navigalex delivers practical finance, risk, strategy, and PMO guidance within a written engagement scope.
+                Navigalex delivers practical finance, back-office operations, risk, strategy, PMO, and IT/web development within a written engagement scope.
               </p>
               <p>
                 Statutory audits, legal representation, tax attestations, credit approvals, and regulated investment advice are outside scope unless carried out by separately authorised professionals.

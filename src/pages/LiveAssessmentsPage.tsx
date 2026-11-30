@@ -1,9 +1,10 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowRight, Check, Upload } from 'lucide-react';
+import { Check, Upload } from 'lucide-react';
 import {
   ADVISORY_PILLARS,
   BLIND_BENCHMARK_DIMENSIONS,
 } from '../lib/advisoryFramework';
+import { ExecutiveBriefingCTA } from '../components/advisory/ExecutiveBriefingCTA';
 
 export interface LiveAssessmentsPageProps {
   visitorId: string;
@@ -198,13 +199,13 @@ export default function LiveAssessmentsPage({
     <section className="mx-auto max-w-5xl space-y-8 px-4 py-12 sm:px-6 sm:py-16">
       <header className="mx-auto max-w-3xl space-y-3 text-center">
         <p className="text-xs font-bold tracking-wide text-[#1438f5]">
-          Readiness Checks
+          Readiness Assessment Tools
         </p>
         <h1 className="text-3xl font-extrabold tracking-tight text-[#0b1536] sm:text-5xl">
-          See where you stand before booking a call
+          Assess your governance and capital position
         </h1>
         <p className="text-base leading-relaxed text-slate-600">
-          Run a quick blind readiness score, test bank debt-service coverage, or screen a contract clause—no paywalls, no automated PDF sales.
+          Complete a structured readiness scorecard, stress-test debt-service coverage or screen commercial clause exposure ahead of an executive consultation.
         </p>
       </header>
 
@@ -216,10 +217,10 @@ export default function LiveAssessmentsPage({
       >
         {(
           [
-            ['benchmark', '3-Min Readiness Benchmark'],
-            ['dscr', 'Bank & DSCR Check'],
-            ['contract', 'Contract Risk Check'],
-            ['health', 'Business Health Check'],
+            ['benchmark', 'Executive Readiness Benchmark'],
+            ['dscr', 'Bank & DSCR Screening'],
+            ['contract', 'Commercial Clause Review'],
+            ['health', 'Operational Health Review'],
           ] as const
         ).map(([id, label]) => (
           <button
@@ -304,13 +305,12 @@ export default function LiveAssessmentsPage({
                   {benchmarkSummary.weakest.length > 0 && ` · Focus on ${benchmarkSummary.weakest.map((w) => w.title).join(' & ')}`}
                 </p>
               </div>
-              <button
-                type="button"
+              <ExecutiveBriefingCTA
+                variant="inline"
+                ctaLocation="benchmark_scorecard"
+                pillar={benchmarkSummary.priorityPillar.id}
                 onClick={bookBenchmarkBriefing}
-                className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[#1438f5] px-6 py-2.5 text-xs font-bold text-white hover:bg-[#0e2cd4]"
-              >
-                Book 30-Min Readiness Briefing <ArrowRight className="h-3.5 w-3.5" />
-              </button>
+              />
             </div>
           )}
         </section>
@@ -424,17 +424,16 @@ export default function LiveAssessmentsPage({
                 ))}
               </ul>
               <p className="text-[11px] text-slate-500">{cibilResult.calculationDisclaimer}</p>
-              <button
-                type="button"
+              <ExecutiveBriefingCTA
+                variant="inline"
+                ctaLocation="dscr_results"
+                pillar="finance-capital"
                 onClick={() =>
                   onOpenAssessment(
                     `Bank & Lender Readiness Briefing — Indicative DSCR: ${cibilResult.calculatedDscr}; Overdue Share: ${cibilResult.overdueReceivablesShareOfTurnover}`
                   )
                 }
-                className="inline-flex items-center gap-2 rounded-full bg-[#1438f5] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#0e2cd4]"
-              >
-                Book 30-min lender readiness call <ArrowRight className="h-3.5 w-3.5" />
-              </button>
+              />
             </div>
           )}
         </section>
@@ -502,15 +501,14 @@ export default function LiveAssessmentsPage({
                   ))}
                 </ul>
               )}
-              <button
-                type="button"
+              <ExecutiveBriefingCTA
+                variant="inline"
+                ctaLocation="contract_results"
+                pillar="finance-capital"
                 onClick={() =>
                   onOpenAssessment(`Contract Check Briefing — ${docResult.fileName} (${docResult.riskScore})`)
                 }
-                className="inline-flex items-center gap-2 rounded-full bg-[#1438f5] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#0e2cd4]"
-              >
-                Book 30-min commercial call <ArrowRight className="h-3.5 w-3.5" />
-              </button>
+              />
             </div>
           )}
         </section>
@@ -522,7 +520,7 @@ export default function LiveAssessmentsPage({
           <div>
             <h2 className="text-xl font-extrabold text-[#0b1536]">Business Health Check</h2>
             <p className="mt-1 text-sm text-slate-600">
-              Share a quick snapshot of where things stand (avoid confidential details) for a short action brief.
+              Provide a structured operational overview (omitting confidential details) to generate a high-level summary.
             </p>
           </div>
 
@@ -603,15 +601,14 @@ export default function LiveAssessmentsPage({
                   </ul>
                 </div>
               </div>
-              <button
-                type="button"
+              <ExecutiveBriefingCTA
+                variant="inline"
+                ctaLocation="health_results"
+                pillar="finance-capital"
                 onClick={() =>
                   onOpenAssessment(`Business Health Briefing — ${diagnosticResult.industry} (${diagnosticResult.revenue})`)
                 }
-                className="inline-flex items-center gap-2 rounded-full bg-[#1438f5] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#0e2cd4]"
-              >
-                Book 30-min call on these findings <ArrowRight className="h-3.5 w-3.5" />
-              </button>
+              />
             </div>
           )}
         </section>

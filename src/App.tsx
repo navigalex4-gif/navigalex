@@ -1,22 +1,37 @@
-import React, { useEffect, useMemo, useState, lazy, Suspense } from 'react';
+import React, { useEffect, useMemo, useRef, useState, lazy, Suspense } from 'react';
 import {
   ArrowRight,
   Check,
+  ChevronDown,
   ChevronRight,
   Lock,
   Menu,
-  MessageCircle,
   Scale,
   Shield,
   X,
 } from 'lucide-react';
 import ModalCloseButton from './components/ModalCloseButton';
 import {
+  ExecutiveBriefingCTA,
+  DiagnosticCTA,
+} from './components/advisory/ExecutiveBriefingCTA';
+import CTABand from './components/advisory/CTABand';
+import StandardsStrip from './components/advisory/StandardsStrip';
+import PillarCard from './components/advisory/PillarCard';
+import { CaseSummary, ImpactMetrics } from './components/advisory/ProofSection';
+import {
   ADVISORY_PILLARS,
   BRIEFING_TIME_WINDOWS,
   getNextBusinessDays,
+  HOMEPAGE_CASE_SUMMARIES,
+  HOMEPAGE_IMPACT_METRICS,
+  PILLAR_ROUTE_HANDOFFS,
+  REGULATORY_STANDARDS,
   SYNERGY_PATHWAYS,
+  type AdvisoryPillar,
+  type PillarId,
 } from './lib/advisoryFramework';
+import { getOrCreateVisitorId, trackEvent } from './lib/analytics';
 
 const GenieWorkspace = lazy(() => import('./components/GenieWorkspace'));
 const AdminPanel = lazy(() => import('./components/AdminPanel'));
@@ -26,7 +41,8 @@ const LiveAssessmentsPage = lazy(() => import('./pages/LiveAssessmentsPage'));
 type AppTab =
   | 'home'
   | 'services'
-  | 'benchmarks'
+  | 'diagnostic'
+  | 'insights'
   | 'how-it-works'
   | 'about'
   | 'contact'
@@ -45,6 +61,8 @@ function resolveActiveTabFromLocation(): AppTab {
     return 'admin';
   }
   if (
+    pathname === '/diagnostic' ||
+    pathname.startsWith('/diagnostic') ||
     pathname === '/benchmarks' ||
     pathname.startsWith('/benchmarks') ||
     pathname === '/live-tools' ||
@@ -54,52 +72,50 @@ function resolveActiveTabFromLocation(): AppTab {
     pathname === '/43b-h-check' ||
     pathname.startsWith('/43b-h-check')
   ) {
-    return 'benchmarks';
+    return 'diagnostic';
   }
   if (pathname === '/services' || pathname.startsWith('/services') || search.has('persona')) {
     return 'services';
   }
+  if (pathname === '/insights' || pathname.startsWith('/insights')) return 'insights';
   if (pathname === '/how-it-works' || pathname.startsWith('/how-it-works')) return 'how-it-works';
   if (pathname === '/about' || pathname.startsWith('/about')) return 'about';
-  if (pathname === '/contact' || pathname.startsWith('/contact')) return 'contact';
+  if (pathname === '/contact' || pathname.startsWith('/contact') || pathname === '/briefing') {
+    return 'contact';
+  }
   return 'home';
 }
-
-const NAV_ITEMS: Array<[AppTab, string]> = [
-  ['home', 'Home'],
-  ['services', 'Services'],
-  ['benchmarks', 'Readiness Check'],
-  ['how-it-works', 'How We Work'],
-  ['about', 'About'],
-];
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<AppTab>(resolveActiveTabFromLocation);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [servicesMenuOpen, setServicesMenuOpen] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [activeSynergyId, setActiveSynergyId] = useState<string>(SYNERGY_PATHWAYS[0].id);
+  const servicesDropdownRef = useRef<HTMLDivElement | null>(null);
 
-  const [visitorId] = useState(() => {
-    if (typeof window === 'undefined') return 'v_client';
-    try {
-      const storedId = window.localStorage.getItem('navigalex_visitor_id');
-      if (storedId) return storedId;
-    } catch {
-      /* storage may be blocked */
-    }
-    const generatedId = 'v_' + Math.random().toString(36).substring(2, 9) + Date.now().toString(36);
-    try {
-      window.localStorage.setItem('navigalex_visitor_id', generatedId);
-    } catch {
-      /* optional telemetry */
-    }
-    return generatedId;
-  });
+  const [visitorId] = useState<string>(getOrCreateVisitorId);
 
   useEffect(() => {
-    const handleLocationChange = () => setActiveTab(resolveActiveTabFromLocation());
+    const handleLocationChange = () => {
+      setActiveTab(resolveActiveTabFromLocation());
+      setServicesMenuOpen(false);
+    };
     window.addEventListener('popstate', handleLocationChange);
     return () => window.removeEventListener('popstate', handleLocationChange);
+  }, []);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        servicesDropdownRef.current &&
+        !servicesDropdownRef.current.contains(event.target as Node)
+      ) {
+        setServicesMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
   useEffect(() => {
@@ -120,18 +136,18 @@ export default function App() {
   useEffect(() => {
     if (activeTab === 'admin') return;
     try {
-      fetch('/api/track/activity', {
+      void fetch('/api/track/activity', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           visitorId,
           eventType: 'PAGE_VIEW',
-          path: '/' + (activeTab === 'home' ? '' : activeTab),
-          details: `Viewed ${activeTab} section`,
+          path: window.location.pathname || '/',
+          details: `Viewed ${activeTab} view`,
         }),
       });
     } catch {
-      /* ignore telemetry failures */
+      /* ignore telemetry errors */
     }
   }, [activeTab, visitorId]);
 
@@ -144,11 +160,10 @@ export default function App() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  /* ─── Brief Scheduling State ─── */
+  /* ─── Executive Briefing Form State ─── */
   const businessDays = useMemo(() => getNextBusinessDays(5), []);
   const [selectedDate, setSelectedDate] = useState(() => getNextBusinessDays(5)[0]?.label ?? '');
   const [selectedWindow, setSelectedWindow] = useState<string>(BRIEFING_TIME_WINDOWS[0]);
-
   const [leadForm, setLeadForm] = useState({
     name: '',
     company: '',
@@ -156,6 +171,7 @@ export default function App() {
     email: '',
     phone: '',
     turnover: '',
+    topic: ADVISORY_PILLARS[0].title,
     primaryConcern: '',
     contactMethod: 'Video call',
     consent: false,
@@ -185,13 +201,17 @@ export default function App() {
 
   const navigateToTab = (tab: string) => {
     const resolved: AppTab =
-      tab === 'live-tools' || tab === 'instant-reports' || tab === '43b-h-check'
-        ? 'benchmarks'
+      tab === 'benchmarks' ||
+      tab === 'live-tools' ||
+      tab === 'instant-reports' ||
+      tab === '43b-h-check'
+        ? 'diagnostic'
         : (tab as AppTab);
     const paths: Record<AppTab, string> = {
       home: '/',
       services: '/services',
-      benchmarks: '/benchmarks',
+      diagnostic: '/diagnostic',
+      insights: '/insights',
       'how-it-works': '/how-it-works',
       about: '/about',
       contact: '/contact',
@@ -206,16 +226,36 @@ export default function App() {
     }
     setActiveTab(resolved);
     setMobileMenuOpen(false);
+    setServicesMenuOpen(false);
     window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
   };
 
-  const openAssessmentForm = (concern?: string) => {
-    if (concern) {
-      setLeadForm((prev) => ({ ...prev, primaryConcern: concern }));
+  const navigateToPillar = (pillar: AdvisoryPillar | PillarId) => {
+    const id = typeof pillar === 'string' ? pillar : pillar.id;
+    const resolved = PILLAR_ROUTE_HANDOFFS[id] || id;
+    const nextPath = `/services/${resolved}`;
+    if (window.location.pathname !== nextPath) {
+      window.history.pushState(null, '', nextPath);
     }
+    trackEvent('pillar_page_view', { pillar: resolved });
+    setActiveTab('services');
+    setMobileMenuOpen(false);
+    setServicesMenuOpen(false);
+    window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
+  };
+
+  const openAssessmentForm = (concern?: string, pillar?: PillarId) => {
+    const matchedPillar = pillar ? ADVISORY_PILLARS.find((p) => p.id === pillar) : undefined;
+    setLeadForm((prev) => ({
+      ...prev,
+      ...(matchedPillar ? { topic: matchedPillar.title } : {}),
+      ...(concern ? { primaryConcern: concern } : {}),
+    }));
     setLeadSubmitted(false);
     setShowPrivacyModal(false);
     setShowGuardrailsModal(false);
+    setServicesMenuOpen(false);
+    setMobileMenuOpen(false);
     window.history.pushState(null, '', '/contact');
     setActiveTab('contact');
     window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
@@ -225,14 +265,15 @@ export default function App() {
     e.preventDefault();
     setLeadSubmitError('');
     if (!leadForm.consent) {
-      setLeadSubmitError('Please tick the contact consent box before booking.');
+      setLeadSubmitError('Please confirm consent before submitting your executive briefing request.');
       return;
     }
     setLeadSubmitting(true);
     try {
       const preferredSlot = `${selectedDate} · ${selectedWindow}`;
       const formattedConcern = [
-        `Preferred 30-Min Call: ${preferredSlot} (${leadForm.contactMethod})`,
+        `Advisory Focus: ${leadForm.topic}`,
+        `Preferred 30-Min Briefing: ${preferredSlot} (${leadForm.contactMethod})`,
         leadForm.primaryConcern.trim(),
       ]
         .filter(Boolean)
@@ -252,15 +293,17 @@ export default function App() {
       const data = await response.json().catch(() => ({}));
       if (!response.ok || !data.success) {
         throw new Error(
-          data.error || 'We could not send your request just now. Please try again.'
+          data.error || 'We could not send your briefing request just now. Please try again.'
         );
       }
+      trackEvent('briefing_form_submit', { cta_location: 'contact_form' });
+      trackEvent('booking_confirmed', { cta_location: 'contact_form' });
       setLeadSubmitted(true);
     } catch (err) {
       setLeadSubmitError(
         err instanceof Error
           ? err.message
-          : 'We could not send your request just now. Please try again.'
+          : 'We could not send your briefing request just now. Please try again.'
       );
     } finally {
       setLeadSubmitting(false);
@@ -294,7 +337,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-white text-[#0b1536] flex flex-col font-['Inter'] selection:bg-[#1438f5] selection:text-white relative">
-      {/* Slim Top Scroll Line */}
+      {/* Top Scroll Progress */}
       <div className="fixed top-0 left-0 right-0 h-0.5 z-[100] bg-transparent pointer-events-none">
         <div
           className="h-full bg-[#1438f5] transition-all duration-75"
@@ -302,7 +345,7 @@ export default function App() {
         />
       </div>
 
-      {/* ══════════════ LIGHT CLEAN HEADER ══════════════ */}
+      {/* ══════════════ HEADER NAVIGATION ══════════════ */}
       <header className="sticky top-0 z-50 border-b border-[#e4eaf8] bg-white/95 backdrop-blur-md">
         <div className="mx-auto flex h-[68px] max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
           <button
@@ -319,15 +362,74 @@ export default function App() {
                 NAVIGALEX
               </span>
               <span className="mt-0.5 block text-[10px] font-semibold uppercase tracking-[0.16em] text-[#1438f5]">
-                Corporate Advisory
+                Enterprise Advisory
               </span>
             </span>
           </button>
 
           <nav className="hidden lg:flex items-center gap-1" aria-label="Primary navigation">
-            {NAV_ITEMS.map(([tab, label]) => (
+            {/* Grouped Services Dropdown (5 Pillars) */}
+            <div ref={servicesDropdownRef} className="relative">
               <button
-                key={tab + '-' + label}
+                type="button"
+                aria-expanded={servicesMenuOpen}
+                aria-haspopup="true"
+                onClick={() => setServicesMenuOpen((prev) => !prev)}
+                className={`inline-flex items-center gap-1 rounded-full px-4 py-1.5 text-sm font-medium whitespace-nowrap transition cursor-pointer ${
+                  activeTab === 'services'
+                    ? 'bg-[#eef2ff] text-[#1438f5] font-semibold'
+                    : 'text-slate-600 hover:text-[#0b1536] hover:bg-[#f6f8ff]'
+                }`}
+              >
+                <span>Services</span>
+                <ChevronDown
+                  className={`h-4 w-4 transition-transform ${servicesMenuOpen ? 'rotate-180' : ''}`}
+                  aria-hidden="true"
+                />
+              </button>
+
+              {servicesMenuOpen && (
+                <div
+                  role="menu"
+                  aria-label="Five Advisory Pillars"
+                  className="absolute left-0 mt-2 w-80 rounded-2xl border border-[#dce4f8] bg-white p-2 shadow-xl"
+                >
+                  {ADVISORY_PILLARS.map((pillar) => (
+                    <button
+                      key={pillar.id}
+                      type="button"
+                      role="menuitem"
+                      onClick={() => navigateToPillar(pillar)}
+                      className="flex w-full flex-col rounded-xl px-3.5 py-2.5 text-left hover:bg-[#f6f8ff] transition cursor-pointer"
+                    >
+                      <span className="text-xs font-bold text-[#1438f5]">{pillar.navLabel}</span>
+                      <span className="text-xs text-slate-600">{pillar.title}</span>
+                    </button>
+                  ))}
+                  <div className="mt-1 border-t border-[#eef2fb] pt-1">
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => navigateToTab('services')}
+                      className="flex w-full items-center justify-between rounded-xl px-3.5 py-2 text-xs font-bold text-[#0b1536] hover:bg-[#f6f8ff] cursor-pointer"
+                    >
+                      <span>View all five pillars</span>
+                      <ArrowRight className="h-3.5 w-3.5 text-[#1438f5]" />
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {(
+              [
+                ['diagnostic', 'Diagnostic'],
+                ['insights', 'Insights'],
+                ['contact', 'Contact'],
+              ] as const
+            ).map(([tab, label]) => (
+              <button
+                key={tab}
                 type="button"
                 onClick={() => navigateToTab(tab)}
                 className={`rounded-full px-4 py-1.5 text-sm font-medium whitespace-nowrap transition cursor-pointer ${
@@ -342,14 +444,15 @@ export default function App() {
           </nav>
 
           <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => openAssessmentForm('Complimentary 30-minute Executive Briefing')}
-              className="inline-flex min-h-10 items-center justify-center rounded-full bg-[#1438f5] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#0e2cd4] sm:px-5 sm:text-sm cursor-pointer whitespace-nowrap"
-            >
-              <span className="sm:hidden">Book call</span>
-              <span className="hidden sm:inline">Book a briefing</span>
-            </button>
+            <div className="hidden sm:block">
+              <ExecutiveBriefingCTA
+                variant="header"
+                ctaLocation="header"
+                onClick={() =>
+                  openAssessmentForm('Complimentary 30-minute Executive Briefing')
+                }
+              />
+            </div>
 
             <button
               type="button"
@@ -363,15 +466,45 @@ export default function App() {
           </div>
         </div>
 
+        {/* Matching Mobile Menu */}
         {mobileMenuOpen && (
-          <div className="lg:hidden border-t border-[#e4eaf8] bg-white px-4 py-4 shadow-lg">
-            <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
-              {NAV_ITEMS.map(([tab, label]) => (
+          <div className="lg:hidden border-t border-[#e4eaf8] bg-white px-4 py-4 shadow-lg space-y-4">
+            <div className="space-y-1">
+              <p className="px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                Services (Five Pillars)
+              </p>
+              {ADVISORY_PILLARS.map((pillar) => (
                 <button
-                  key={tab + '-' + label}
+                  key={pillar.id}
+                  type="button"
+                  onClick={() => navigateToPillar(pillar)}
+                  className="block w-full rounded-xl px-3 py-2 text-left text-sm font-medium text-slate-700 hover:bg-[#f6f8ff]"
+                >
+                  {pillar.navLabel}
+                </button>
+              ))}
+              <button
+                type="button"
+                onClick={() => navigateToTab('services')}
+                className="block w-full rounded-xl px-3 py-2 text-left text-xs font-bold text-[#1438f5] hover:bg-[#f6f8ff]"
+              >
+                All Five Pillars Overview →
+              </button>
+            </div>
+
+            <div className="border-t border-[#eef2fb] pt-3 space-y-1">
+              {(
+                [
+                  ['diagnostic', 'Diagnostic'],
+                  ['insights', 'Insights'],
+                  ['contact', 'Contact'],
+                ] as const
+              ).map(([tab, label]) => (
+                <button
+                  key={tab}
                   type="button"
                   onClick={() => navigateToTab(tab)}
-                  className={`min-h-11 rounded-xl px-4 py-2.5 text-left text-sm font-medium ${
+                  className={`block w-full rounded-xl px-3 py-2.5 text-left text-sm font-medium ${
                     activeTab === tab
                       ? 'bg-[#eef2ff] text-[#1438f5] font-semibold'
                       : 'text-slate-700 hover:bg-[#f6f8ff]'
@@ -381,123 +514,70 @@ export default function App() {
                 </button>
               ))}
             </div>
+
+            <div className="pt-1">
+              <ExecutiveBriefingCTA
+                variant="header"
+                ctaLocation="mobile_nav"
+                className="w-full"
+                onClick={() =>
+                  openAssessmentForm('Complimentary 30-minute Executive Briefing')
+                }
+              />
+            </div>
           </div>
         )}
       </header>
 
       {/* ══════════════ MAIN CONTENT ══════════════ */}
       <main className="flex-1">
-        {activeTab !== 'home' && (
-          <div className="mx-auto flex w-full max-w-6xl justify-start px-4 pt-5 sm:px-6">
-            <button
-              type="button"
-              onClick={() => navigateToTab('home')}
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[#dce4f8] bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:border-[#1438f5] hover:text-[#1438f5]"
-            >
-              <MessageCircle className="h-3.5 w-3.5" /> Back to home
-            </button>
-          </div>
-        )}
-
-        {/* ══════════════ HOME PAGE (LIGHT & UNCLUTTERED) ══════════════ */}
+        {/* ══════════════ HOMEPAGE (STRICT 7-SECTION ORDER) ══════════════ */}
         {activeTab === 'home' && (
           <>
-            {/* 1. LIGHT SPACESHIP-INSPIRED HERO */}
+            {/* 1. HERO */}
             <section className="spaceship-hero-glow border-b border-[#e8eefb] px-4 py-16 sm:px-6 sm:py-24">
-              <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:items-center">
-                <div>
-                  <p className="text-xs font-bold tracking-wide text-[#1438f5]">
-                    Corporate Advisory &amp; Governance
-                  </p>
-                  <h1 className="mt-4 text-4xl font-extrabold tracking-tight text-[#0b1536] sm:text-6xl leading-[1.06]">
-                    Finance, risk and delivery.{' '}
-                    <span className="text-[#1438f5]">Moving as one.</span>
-                  </h1>
-                  <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">
-                    Navigalex works beside founders, CFOs, and boards—bringing together financial clarity, strong controls, dependable back-office operations, and IT &amp; web delivery under one roof.
-                  </p>
+              <div className="mx-auto max-w-4xl space-y-6">
+                <p className="text-xs font-bold tracking-wide text-[#1438f5]">
+                  Board, Audit Committee &amp; CFO Advisory
+                </p>
+                <h1 className="text-4xl font-extrabold tracking-tight text-[#0b1536] sm:text-6xl leading-[1.06]">
+                  Governance, risk and financial clarity for{' '}
+                  <span className="text-[#1438f5]">corporate leadership</span>
+                </h1>
+                <p className="max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg">
+                  Navigalex partners with CFOs, boards and audit committees to strengthen control environments, improve capital efficiency and keep strategic programmes on course.
+                </p>
 
-                  <div className="mt-8 flex flex-wrap gap-3">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        openAssessmentForm(
-                          'Executive Briefing — Complimentary 30-minute discovery call requested'
-                        )
-                      }
-                      className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#1438f5] px-7 py-3 text-sm font-bold text-white transition hover:bg-[#0e2cd4] cursor-pointer"
-                    >
-                      Book an Executive Briefing <ArrowRight className="h-4 w-4" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        document
-                          .getElementById('executive-diagnostic')
-                          ?.scrollIntoView({ behavior: 'smooth' })
-                      }
-                      className="inline-flex min-h-12 items-center justify-center rounded-full border border-[#cfdafa] bg-white px-7 py-3 text-sm font-semibold text-[#0b1536] transition hover:border-[#1438f5] hover:text-[#1438f5] cursor-pointer"
-                    >
-                      Run Interactive Diagnostic
-                    </button>
-                  </div>
-
-                  
-                </div>
-
-                {/* Clean Light Proof Card */}
-                <div className="rounded-3xl border border-[#dce4f8] bg-white p-6 sm:p-7 space-y-5 shadow-[0_18px_45px_-28px_rgba(20,56,245,0.22)]">
-                  <div>
-                    <p className="text-xs font-bold text-[#1438f5]">How we step in</p>
-                    <h2 className="mt-1 text-lg font-extrabold text-[#0b1536]">
-                      One joined-up leadership extension
-                    </h2>
-                  </div>
-
-                  <div className="space-y-3 border-y border-[#eef2fb] py-4 text-sm">
-                    <div>
-                      <p className="font-bold text-[#0b1536]">vCFO, Cash &amp; Back-Office Ops</p>
-                      <p className="text-xs text-slate-600">Liquidity planning, bookkeeping &amp; management reporting</p>
-                    </div>
-                    <div>
-                      <p className="font-bold text-[#0b1536]">ERM &amp; Stronger Controls</p>
-                      <p className="text-xs text-slate-600">Process resilience, internal audit and control readiness</p>
-                    </div>
-                    <div>
-                      <p className="font-bold text-[#0b1536]">PMO, IT &amp; Web Delivery</p>
-                      <p className="text-xs text-slate-600">Project recovery, ITGC hygiene, business websites &amp; client portals</p>
-                    </div>
-                  </div>
-
-                  
+                <div className="flex flex-wrap gap-3 pt-2">
+                  <ExecutiveBriefingCTA
+                    ctaLocation="hero"
+                    onClick={() =>
+                      openAssessmentForm(
+                        'Executive Briefing — Complimentary 30-minute discovery call'
+                      )
+                    }
+                  />
+                  <DiagnosticCTA
+                    ctaLocation="hero"
+                    onClick={() => navigateToTab('diagnostic')}
+                  />
                 </div>
               </div>
             </section>
 
-            {/* 2. GUIDED SCOPING ENGINE (FINANCIAL GENIE) */}
-            <div id="executive-diagnostic" className="bg-[#f7f9ff] border-b border-[#e8eefb]">
-              <Suspense
-                fallback={
-                  <div className="min-h-[360px] flex items-center justify-center text-sm text-slate-500">
-                    Opening Financial Genie…
-                  </div>
-                }
-              >
-                <GenieWorkspace
-                  onOpenAssessment={openAssessmentForm}
-                  onNavigateTab={navigateToTab}
-                />
-              </Suspense>
-            </div>
+            {/* 2. STANDARDS STRIP (TEXT BADGES ONLY) */}
+            <StandardsStrip />
 
-            {/* 3. FOUR OUTCOME PILLARS (LIGHT & AIRY) */}
+            {/* 3. FIVE OUTCOME PILLAR CARDS (NO SUB-TASK BULLETS) */}
             <section className="bg-white py-16 sm:py-20 px-4 sm:px-6">
               <div className="mx-auto max-w-6xl space-y-10">
                 <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-                  <div className="max-w-xl">
-                    <p className="text-xs font-bold text-[#1438f5]">Where we help</p>
-                    <h2 className="mt-1 text-3xl font-extrabold tracking-tight text-[#0b1536]">
-                      Business outcomes that matter.
+                  <div className="max-w-2xl space-y-2">
+                    <p className="text-xs font-bold tracking-wide text-[#1438f5]">
+                      Advisory Practice Areas
+                    </p>
+                    <h2 className="text-3xl font-extrabold tracking-tight text-[#0b1536]">
+                      Five integrated pillars built around business outcomes
                     </h2>
                   </div>
                   <button
@@ -505,69 +585,41 @@ export default function App() {
                     onClick={() => navigateToTab('services')}
                     className="inline-flex items-center gap-1.5 self-start text-sm font-semibold text-[#1438f5] hover:underline md:self-auto"
                   >
-                    See all scopes &amp; deliverables <ArrowRight className="h-4 w-4" />
+                    Compare all five pillars <ArrowRight className="h-4 w-4" />
                   </button>
                 </div>
 
-                <div className="grid gap-5 md:grid-cols-2">
+                <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
                   {ADVISORY_PILLARS.map((pillar, idx) => (
-                    <article
+                    <PillarCard
                       key={pillar.id}
-                      className="navigalex-card flex flex-col justify-between rounded-2xl p-6"
-                    >
-                      <div className="space-y-3">
-                        <div className="flex items-center justify-between text-xs">
-                          <span className="font-bold text-[#1438f5]">
-                            0{idx + 1} · {pillar.badge}
-                          </span>
-                          <span className="text-slate-400">{pillar.regulatoryTags.slice(0, 3).join(' · ')}</span>
-                        </div>
-                        <h3 className="text-xl font-extrabold text-[#0b1536]">
-                          {pillar.title}
-                        </h3>
-                        <p className="text-sm leading-relaxed text-slate-600">
-                          {pillar.outcomeSummary}
-                        </p>
-                        <p className="text-xs text-slate-500">
-                          <strong className="text-slate-700">Mechanisms:</strong> {pillar.mechanisms.join(' · ')}
-                        </p>
-                        
-                      </div>
-
-                      <div className="mt-5 flex items-center justify-between border-t border-[#eef2fb] pt-4">
-                        <span className="text-xs text-slate-500">{pillar.synergyPair}</span>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            window.history.pushState(null, '', `/services?category=${pillar.id}`);
-                            setActiveTab('services');
-                          }}
-                          className="text-xs font-bold text-[#1438f5] hover:underline"
-                        >
-                          Explore pillar →
-                        </button>
-                      </div>
-                    </article>
+                      pillar={pillar}
+                      index={idx}
+                      onExplore={navigateToPillar}
+                    />
                   ))}
                 </div>
               </div>
             </section>
 
-            {/* 4. HOW THE PIECES CONNECT */}
-            <section className="border-y border-[#e8eefb] bg-[#f7f9ff] py-14 sm:py-18 px-4 sm:px-6">
+            {/* 4. INTEGRATED ADVISORY SECTION */}
+            <section className="border-y border-[#e8eefb] bg-[#f7f9ff] py-16 px-4 sm:px-6">
               <div className="mx-auto max-w-6xl space-y-8">
-                <div className="max-w-2xl">
-                  <p className="text-xs font-bold text-[#1438f5]">Working together</p>
-                  <h2 className="mt-1 text-2xl font-extrabold text-[#0b1536] sm:text-3xl">
-                    Why vCFO, back-office ops, risk, and IT sit under one roof
+                <div className="max-w-2xl space-y-2">
+                  <p className="text-xs font-bold tracking-wide text-[#1438f5]">
+                    Integrated Advisory Model
+                  </p>
+                  <h2 className="text-2xl font-extrabold text-[#0b1536] sm:text-3xl">
+                    Working as an integrated extension of your leadership team
                   </h2>
-                  <p className="mt-2 text-sm text-slate-600">
-                    Click any link below to see how one team’s work strengthens the next.
+                  <p className="text-sm leading-relaxed text-slate-600">
+                    vCFO Advisory, Enterprise Risk Management and PMO Governance interlock under a single leadership structure so finance, controls and delivery reinforce one another.
                   </p>
                 </div>
 
+                {/* Interlocking Triad Diagram + Pathway Selector */}
                 <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
-                  <div className="space-y-2.5">
+                  <div className="space-y-3">
                     {SYNERGY_PATHWAYS.map((pathway) => {
                       const active = pathway.id === activeSynergy.id;
                       return (
@@ -575,17 +627,23 @@ export default function App() {
                           key={pathway.id}
                           type="button"
                           onClick={() => setActiveSynergyId(pathway.id)}
-                          className={`w-full rounded-2xl border p-4 text-left transition ${
+                          className={`w-full rounded-2xl border p-4 text-left transition cursor-pointer ${
                             active
                               ? 'border-[#1438f5] bg-[#1438f5] text-white'
-                              : 'border-[#e3eaf9] bg-white text-[#0b1536] hover:border-[#9eb3fb]'
+                              : 'border-[#dce4f8] bg-white text-[#0b1536] hover:border-[#9eb3fb]'
                           }`}
                         >
                           <div className="flex items-center justify-between text-xs font-semibold">
-                            <span>{pathway.from} → {pathway.to}</span>
-                            <ChevronRight className="h-4 w-4" />
+                            <span>
+                              {pathway.from} ↔ {pathway.to}
+                            </span>
+                            <ChevronRight className="h-4 w-4" aria-hidden="true" />
                           </div>
-                          <p className={`mt-1 text-sm font-bold ${active ? 'text-white' : 'text-[#0b1536]'}`}>
+                          <p
+                            className={`mt-1 text-sm font-bold ${
+                              active ? 'text-white' : 'text-[#0b1536]'
+                            }`}
+                          >
                             {pathway.headline}
                           </p>
                         </button>
@@ -593,7 +651,7 @@ export default function App() {
                     })}
                   </div>
 
-                  <div className="flex flex-col justify-between rounded-2xl border border-[#dce4f8] bg-white p-6 sm:p-7">
+                  <div className="flex flex-col justify-between rounded-2xl border border-[#dce4f8] bg-white p-6 sm:p-8">
                     <div className="space-y-3">
                       <p className="text-xs font-bold text-[#1438f5]">
                         {activeSynergy.from} + {activeSynergy.to}
@@ -604,36 +662,30 @@ export default function App() {
                       <p className="text-sm leading-relaxed text-slate-600">
                         {activeSynergy.description}
                       </p>
-                      <p className="rounded-xl bg-[#f7f9ff] border border-[#e6ecfa] px-4 py-3 text-xs text-slate-700">
-                        <strong className="text-[#0b1536]">Result:</strong> {activeSynergy.outcome}
+                      <p className="rounded-xl border border-[#e6ecfa] bg-[#f7f9ff] px-4 py-3 text-xs text-slate-700">
+                        <strong className="text-[#0b1536]">Governance impact:</strong>{' '}
+                        {activeSynergy.outcome}
                       </p>
                     </div>
 
-                    <div className="mt-6 flex flex-wrap gap-3 pt-4 border-t border-[#eef2fb]">
-                      <button
-                        type="button"
+                    <div className="mt-6 flex flex-wrap gap-3 border-t border-[#eef2fb] pt-5">
+                      <ExecutiveBriefingCTA
+                        variant="inline"
+                        ctaLocation="integrated_advisory"
+                        pillar={activeSynergy.recommendedPillarId}
                         onClick={() =>
                           openAssessmentForm(
-                            `Joined-up briefing — ${activeSynergy.from} & ${activeSynergy.to}`
+                            `Integrated Mandate — ${activeSynergy.from} & ${activeSynergy.to}`,
+                            activeSynergy.recommendedPillarId
                           )
                         }
-                        className="rounded-full bg-[#1438f5] px-5 py-2 text-xs font-bold text-white hover:bg-[#0e2cd4]"
-                      >
-                        Scope this together
-                      </button>
+                      />
                       <button
                         type="button"
-                        onClick={() => {
-                          window.history.pushState(
-                            null,
-                            '',
-                            `/services?service=${activeSynergy.recommendedModuleId}`
-                          );
-                          setActiveTab('services');
-                        }}
-                        className="rounded-full border border-[#d5dff5] bg-white px-5 py-2 text-xs font-semibold text-[#0b1536] hover:border-[#1438f5]"
+                        onClick={() => navigateToPillar(activeSynergy.recommendedPillarId)}
+                        className="rounded-full border border-[#d5dff5] bg-white px-4 py-2 text-xs font-semibold text-[#0b1536] hover:border-[#1438f5]"
                       >
-                        View anchor scope
+                        Explore anchor pillar
                       </button>
                     </div>
                   </div>
@@ -641,103 +693,205 @@ export default function App() {
               </div>
             </section>
 
-            {/* 5. LIGHT READINESS CHECK BANNER & SIMPLE PROCESS */}
-            <section className="bg-white py-16 px-4 sm:px-6">
-              <div className="mx-auto max-w-6xl space-y-12">
-                <div className="spaceship-banner-light flex flex-col gap-6 rounded-3xl border border-[#dce4f8] p-7 sm:p-10 lg:flex-row lg:items-center lg:justify-between">
-                  <div className="max-w-xl space-y-2">
-                    <p className="text-xs font-bold text-[#1438f5]">Free self-check</p>
-                    <h2 className="text-2xl font-extrabold text-[#0b1536] sm:text-3xl">
-                      Want a quick benchmark before we talk?
-                    </h2>
-                    <p className="text-sm leading-relaxed text-slate-600">
-                      Take our 3-minute blind readiness check across cash, back-office MIS, controls, and IT delivery. Zero sensitive figures needed.
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => navigateToTab('benchmarks')}
-                    className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 self-start rounded-full bg-[#1438f5] px-6 py-3 text-sm font-bold text-white hover:bg-[#0e2cd4] lg:self-auto"
-                  >
-                    Launch Readiness Check <ArrowRight className="h-4 w-4" />
-                  </button>
+            {/* 5. PROOF SECTION (EXPLICIT PLACEHOLDERS ONLY UNTIL REAL METRICS ARE SUPPLIED) */}
+            <section className="bg-white py-16 sm:py-20 px-4 sm:px-6">
+              <div className="mx-auto max-w-6xl space-y-10">
+                <div className="max-w-2xl space-y-2">
+                  <p className="text-xs font-bold tracking-wide text-[#1438f5]">
+                    Mandate Proof &amp; Outcomes
+                  </p>
+                  <h2 className="text-2xl font-extrabold text-[#0b1536] sm:text-3xl">
+                    Selected advisory mandate summaries
+                  </h2>
+                  <p className="text-xs text-slate-500">
+                    All client sectors and quantitative outcome figures below are marked with explicit placeholders pending verified partner sign-off in{' '}
+                    <code className="font-mono text-[#0b1536]">PLACEHOLDERS.md</code>.
+                  </p>
                 </div>
 
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                  {[
-                    { n: '01', t: 'Discover', d: 'A 30-minute conversation to understand what is stuck and why.' },
-                    { n: '02', t: 'Scope', d: 'Clear deliverables, inputs, timeline, and fees agreed in writing.' },
-                    { n: '03', t: 'Deliver', d: 'Hands-on finance, back-office, control, PMO, or web delivery built around your team.' },
-                    { n: '04', t: 'Review', d: 'Walk through findings together and support steady ongoing run.' },
-                  ].map((step) => (
-                    <div key={step.n} className="rounded-2xl border border-[#e3eaf9] bg-white p-5">
-                      <span className="text-xs font-bold text-[#1438f5]">{step.n}</span>
-                      <h3 className="mt-1.5 text-base font-bold text-[#0b1536]">{step.t}</h3>
-                      <p className="mt-1 text-xs leading-relaxed text-slate-600">{step.d}</p>
-                    </div>
+                <div className="grid gap-5 md:grid-cols-3">
+                  {HOMEPAGE_CASE_SUMMARIES.map((item) => (
+                    <CaseSummary key={item.id} item={item} />
                   ))}
+                </div>
+
+                <ImpactMetrics metrics={HOMEPAGE_IMPACT_METRICS} />
+              </div>
+            </section>
+
+            {/* 6. FINANCIAL GENIE TEASER (EXECUTIVE DIAGNOSTIC) */}
+            <section className="border-t border-[#e8eefb] bg-[#f7f9ff] py-16 px-4 sm:px-6">
+              <div className="mx-auto flex max-w-6xl flex-col gap-8 rounded-3xl border border-[#dce4f8] bg-white p-7 sm:p-10 lg:flex-row lg:items-center lg:justify-between">
+                <div className="max-w-2xl space-y-3">
+                  <p className="text-xs font-bold tracking-wide text-[#1438f5]">
+                    Executive Diagnostic · Financial Genie Scoping Engine
+                  </p>
+                  <h2 className="text-2xl font-extrabold text-[#0b1536] sm:text-3xl">
+                    Generate a Tailored Diagnostic Summary before your discovery call
+                  </h2>
+                  <p className="text-sm leading-relaxed text-slate-600">
+                    Our guided executive diagnostic maps your pressing capital, control, transformation, PMO or IT bottlenecks against regulatory exposure to recommend the right practice pillar—ending directly in a complimentary 30-minute consultation with no pricing friction.
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap gap-3 shrink-0">
+                  <DiagnosticCTA
+                    ctaLocation="genie_teaser"
+                    onClick={() => navigateToTab('diagnostic')}
+                  />
+                  <ExecutiveBriefingCTA
+                    variant="secondary"
+                    ctaLocation="genie_teaser"
+                    onClick={() =>
+                      openAssessmentForm('Executive Briefing following diagnostic review')
+                    }
+                  />
                 </div>
               </div>
             </section>
+
+            {/* 7. FINAL CTA BAND */}
+            <CTABand
+              eyebrow="Executive Briefing"
+              heading="Align finance, risk and delivery under one mandate"
+              description="Schedule a complimentary 30-minute executive discovery call with a practice lead to review priorities and written scope boundaries."
+              onBookBriefing={() =>
+                openAssessmentForm('Executive Briefing — Final Homepage CTA Band')
+              }
+              onRunDiagnostic={() => navigateToTab('diagnostic')}
+              ctaLocation="homepage_footer_band"
+            />
           </>
         )}
 
-        {/* ══════════════ SERVICES ══════════════ */}
+        {/* ══════════════ SERVICES & PILLARS VIEW ══════════════ */}
         {activeTab === 'services' && (
           <Suspense
             fallback={
               <div className="py-20 px-6 max-w-6xl mx-auto text-center text-sm text-slate-500">
-                Loading services…
+                Loading Advisory Services…
               </div>
             }
           >
-            <ServicesPage onInquiry={openAssessmentForm} onNavigateTab={navigateToTab} />
+            <ServicesPage
+              onInquiry={(concern, pillar) => openAssessmentForm(concern, pillar)}
+              onNavigateTab={navigateToTab}
+            />
           </Suspense>
         )}
 
-        {/* ══════════════ READINESS CHECKS ══════════════ */}
-        {activeTab === 'benchmarks' && (
-          <Suspense
-            fallback={
-              <div className="py-20 px-6 max-w-6xl mx-auto text-center text-sm text-slate-500">
-                Loading readiness tools…
+        {/* ══════════════ EXECUTIVE DIAGNOSTIC HUB ══════════════ */}
+        {activeTab === 'diagnostic' && (
+          <div className="bg-[#f7f9ff]">
+            <Suspense
+              fallback={
+                <div className="py-20 px-6 max-w-6xl mx-auto text-center text-sm text-slate-500">
+                  Opening Executive Diagnostic…
+                </div>
+              }
+            >
+              <GenieWorkspace
+                onOpenAssessment={openAssessmentForm}
+                onNavigateTab={navigateToTab}
+              />
+              <div className="border-t border-[#e8eefb] bg-white">
+                <LiveAssessmentsPage
+                  visitorId={visitorId}
+                  onOpenAssessment={openAssessmentForm}
+                />
               </div>
-            }
-          >
-            <LiveAssessmentsPage visitorId={visitorId} onOpenAssessment={openAssessmentForm} />
-          </Suspense>
+            </Suspense>
+          </div>
         )}
 
-        {/* ══════════════ HOW WE WORK ══════════════ */}
+        {/* ══════════════ INSIGHTS ══════════════ */}
+        {activeTab === 'insights' && (
+          <section className="mx-auto max-w-5xl space-y-8 px-4 py-12 sm:px-6 sm:py-16">
+            <header className="space-y-2 max-w-2xl">
+              <p className="text-xs font-bold tracking-wide text-[#1438f5]">
+                Advisory Perspectives
+              </p>
+              <h1 className="text-3xl font-extrabold tracking-tight text-[#0b1536] sm:text-4xl">
+                Boardroom, governance and regulatory perspectives
+              </h1>
+              <p className="text-sm leading-relaxed text-slate-600">
+                Practical notes prepared for CFOs, audit committees and transformation sponsors operating across Indian and international reporting standards.
+              </p>
+            </header>
+
+            <div className="grid gap-5 md:grid-cols-3">
+              {[
+                {
+                  tag: 'SOX & Internal Controls',
+                  title: 'Integrating ITGC evidence with financial payment controls',
+                  summary:
+                    '[PLACEHOLDER: Partner briefing summary on aligning application access controls with statutory internal control testing].',
+                },
+                {
+                  tag: 'vCFO & Capital Efficiency',
+                  title: 'Structuring 13-week rolling cash governance ahead of credit review',
+                  summary:
+                    '[PLACEHOLDER: Partner briefing summary on connecting back-office MIS discipline to IFRS and US GAAP lender packs].',
+                },
+                {
+                  tag: 'PMO & IT Execution',
+                  title: 'Re-baselining multi-vendor digital transformation programmes',
+                  summary:
+                    '[PLACEHOLDER: Partner briefing summary on tying vendor SLA acceptance gates directly to capital release tranches].',
+                },
+              ].map((brief) => (
+                <article
+                  key={brief.title}
+                  className="rounded-2xl border border-[#dce4f8] bg-white p-6 flex flex-col justify-between space-y-4"
+                >
+                  <div className="space-y-2">
+                    <span className="text-xs font-bold text-[#1438f5]">{brief.tag}</span>
+                    <h2 className="text-lg font-extrabold text-[#0b1536] leading-snug">
+                      {brief.title}
+                    </h2>
+                    <p className="text-xs leading-relaxed text-slate-600">{brief.summary}</p>
+                  </div>
+                  <ExecutiveBriefingCTA
+                    variant="inline"
+                    ctaLocation="insights_card"
+                    onClick={() => openAssessmentForm(`Insights Briefing — ${brief.title}`)}
+                  />
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* ══════════════ HOW WE WORK & ABOUT ══════════════ */}
         {activeTab === 'how-it-works' && (
           <section className="mx-auto max-w-4xl space-y-8 px-4 py-12 sm:px-6 sm:py-16">
             <div className="space-y-3 text-center">
-              <p className="text-xs font-bold text-[#1438f5]">How We Work</p>
+              <p className="text-xs font-bold text-[#1438f5]">Engagement Cadence</p>
               <h1 className="text-3xl font-extrabold text-[#0b1536] sm:text-4xl">
-                Straightforward from day one
+                Disciplined from discovery through handover
               </h1>
               <p className="mx-auto max-w-2xl text-sm leading-relaxed text-slate-600">
-                Scope, timeline, regulatory touchpoints (SOX, IFRS, US GAAP, ESG), and fees are confirmed in writing before any work starts.
+                Every mandate agrees scope, deliverables, regulatory touchpoints (SOX, IFRS, US GAAP, ESG, statutory compliance) and commercials in writing before work commences.
               </p>
             </div>
 
             <ol className="space-y-3">
               {[
                 {
-                  title: 'Run guided scoping or the 3-min check',
-                  desc: 'Narrow down the main bottleneck and generate a clean summary without uploading sensitive records.',
+                  title: 'Executive Diagnostic scoping',
+                  desc: 'Clarify the primary capital, risk, strategy, PMO or IT bottleneck without uploading confidential records.',
                 },
                 {
                   title: 'Complimentary 30-minute discovery call',
-                  desc: 'Talk through priorities with a practice lead and confirm whether finance, back-office ops, ERM, PMO, or IT/web delivery fits best.',
+                  desc: 'Confirm priorities with a practice lead across our five integrated advisory pillars.',
                 },
                 {
-                  title: 'Agree written scope & fixed commercials',
-                  desc: 'Review deliverables, timeline, and exactly what information is needed from your team.',
+                  title: 'Written engagement scope',
+                  desc: 'Lock deliverables, milestone timeline, required client inputs and NDA protections.',
                 },
                 {
-                  title: 'Deliver & hand over',
-                  desc: 'We produce the agreed outputs, walk your leaders through findings, and leave clear owners behind.',
+                  title: 'Governed execution & handover',
+                  desc: 'Deliver agreed outcomes and embed sustainable leadership reporting rhythms.',
                 },
               ].map((step, index) => (
                 <li
@@ -757,80 +911,56 @@ export default function App() {
           </section>
         )}
 
-        {/* ══════════════ ABOUT ══════════════ */}
         {activeTab === 'about' && (
           <section className="mx-auto max-w-4xl space-y-8 px-4 py-12 sm:px-6 sm:py-16">
             <div className="space-y-3 text-center">
               <p className="text-xs font-bold text-[#1438f5]">About Navigalex</p>
               <h1 className="text-3xl font-extrabold text-[#0b1536] sm:text-4xl">
-                Practical corporate advisory, built to work together
+                Corporate advisory structured around execution
               </h1>
               <p className="mx-auto max-w-2xl text-sm leading-relaxed text-slate-600">
-                Navigalex connects finance, back-office operations, risk, strategy, PMO, and web engineering so leadership teams spend less time managing silos and more time moving forward.
+                Navigalex aligns risk management, strategy, finance, programme management and IT governance so boards and CFOs govern growth without silos.
               </p>
             </div>
-
-            <div className="grid gap-4 md:grid-cols-3">
-              {[
-                {
-                  title: 'Plain-spoken & outcome-led',
-                  desc: 'We focus on cash clarity, smooth operations, stronger controls, and dependable delivery rather than jargon-heavy reports.',
-                },
-                {
-                  title: 'Connected across teams',
-                  desc: 'vCFO numbers, back-office MIS, ERM priorities, and IT & web workflows sit inside one coordinated plan.',
-                },
-                {
-                  title: 'Clear scope limits',
-                  desc: 'We support SOX, IFC, IFRS, US GAAP, ESG readiness, daily ops, and web builds while leaving statutory audits and legal filings to licensed counsel.',
-                },
-              ].map((card) => (
-                <article
-                  key={card.title}
-                  className="rounded-2xl border border-[#e3eaf9] bg-white p-5"
-                >
-                  <h2 className="text-base font-bold text-[#0b1536]">{card.title}</h2>
-                  <p className="mt-2 text-xs leading-relaxed text-slate-600">{card.desc}</p>
-                </article>
-              ))}
-            </div>
+            <StandardsStrip />
           </section>
         )}
 
-        {/* ══════════════ BOOK BRIEFING ══════════════ */}
+        {/* ══════════════ EXECUTIVE BRIEFING BOOKING PAGE ══════════════ */}
         {activeTab === 'contact' && (
           <section className="mx-auto max-w-3xl space-y-8 px-4 py-12 sm:px-6 sm:py-16">
             <div className="text-center space-y-2">
               <p className="text-xs font-bold text-[#1438f5]">
-                Complimentary 30-Minute Discovery Call
+                Executive Readiness Briefing · Complimentary 30-Minute Consultation
               </p>
               <h1 className="text-3xl font-extrabold text-[#0b1536] sm:text-4xl">
                 Book an Executive Briefing
               </h1>
               <p className="text-sm text-slate-600">
-                Pick a time window and tell us briefly what is on your plate.
+                Select a preferred consultation window and share your priority pillar below.
               </p>
             </div>
 
             <div className="rounded-3xl border border-[#dce4f8] bg-white p-6 shadow-sm sm:p-8">
               {leadSubmitted ? (
-                <div className="py-8 text-center space-y-3">
+                <div className="py-8 text-center space-y-4">
                   <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#eef2ff] text-[#1438f5]">
                     <Check className="h-6 w-6" />
                   </div>
                   <h2 className="text-xl font-extrabold text-[#0b1536]">
-                    Thanks — your briefing request is in
+                    Your executive briefing request is confirmed
                   </h2>
                   <p className="mx-auto max-w-md text-sm text-slate-600">
-                    We will confirm your <strong>{selectedDate}</strong> ({selectedWindow}){' '}
-                    {leadForm.contactMethod.toLowerCase()} slot to <strong>{leadForm.email}</strong>.
+                    A practice lead will review your focus on{' '}
+                    <strong className="text-[#0b1536]">{leadForm.topic}</strong> and respond within one business day regarding{' '}
+                    <strong className="text-[#0b1536]">{selectedDate}</strong> ({selectedWindow}).
                   </p>
                   <button
                     type="button"
-                    onClick={() => setLeadSubmitted(false)}
-                    className="rounded-full border border-[#d5dff5] px-5 py-2 text-xs font-semibold text-[#0b1536]"
+                    onClick={() => navigateToTab('services')}
+                    className="rounded-full border border-[#d5dff5] px-5 py-2 text-xs font-semibold text-[#0b1536] hover:border-[#1438f5]"
                   >
-                    Book another slot
+                    Return to Advisory Pillars
                   </button>
                 </div>
               ) : (
@@ -844,10 +974,9 @@ export default function App() {
                     </div>
                   )}
 
-                  {/* Quick Time Selector */}
                   <div className="space-y-3 rounded-2xl border border-[#e3eaf9] bg-[#f7f9ff] p-4">
                     <p className="text-xs font-bold text-[#0b1536]">
-                      1. Preferred 30-minute slot
+                      1. Preferred 30-minute consultation slot
                     </p>
                     <div className="flex flex-wrap gap-2">
                       {businessDays.map((day) => (
@@ -885,10 +1014,32 @@ export default function App() {
                     </div>
                   </div>
 
-                  {/* Contact Inputs */}
+                  <div>
+                    <label
+                      htmlFor="lead-topic"
+                      className="mb-1 block text-xs font-semibold text-[#0b1536]"
+                    >
+                      Advisory Pillar *
+                    </label>
+                    <select
+                      id="lead-topic"
+                      value={leadForm.topic}
+                      onChange={(e) => setLeadForm({ ...leadForm, topic: e.target.value })}
+                    >
+                      {ADVISORY_PILLARS.map((pillar) => (
+                        <option key={pillar.id} value={pillar.title}>
+                          {pillar.navLabel} — {pillar.title}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div>
-                      <label htmlFor="lead-name" className="mb-1 block text-xs font-semibold text-[#0b1536]">
+                      <label
+                        htmlFor="lead-name"
+                        className="mb-1 block text-xs font-semibold text-[#0b1536]"
+                      >
                         Name *
                       </label>
                       <input
@@ -898,12 +1049,15 @@ export default function App() {
                         required
                         value={leadForm.name}
                         onChange={(e) => setLeadForm({ ...leadForm, name: e.target.value })}
-                        placeholder="Rajesh Sharma"
+                        placeholder="Full name"
                         className="w-full rounded-xl border border-[#d5dff5] bg-[#f9fbff] px-4 py-2.5 text-sm text-[#0b1536] focus:border-[#1438f5] focus:bg-white focus:outline-none"
                       />
                     </div>
                     <div>
-                      <label htmlFor="lead-email" className="mb-1 block text-xs font-semibold text-[#0b1536]">
+                      <label
+                        htmlFor="lead-email"
+                        className="mb-1 block text-xs font-semibold text-[#0b1536]"
+                      >
                         Work email *
                       </label>
                       <input
@@ -913,95 +1067,89 @@ export default function App() {
                         required
                         value={leadForm.email}
                         onChange={(e) => setLeadForm({ ...leadForm, email: e.target.value })}
-                        placeholder="rajesh@company.com"
+                        placeholder="name@company.com"
                         className="w-full rounded-xl border border-[#d5dff5] bg-[#f9fbff] px-4 py-2.5 text-sm text-[#0b1536] focus:border-[#1438f5] focus:bg-white focus:outline-none"
                       />
                     </div>
                     <div>
-                      <label htmlFor="lead-company" className="mb-1 block text-xs font-semibold text-[#0b1536]">
-                        Company (optional)
+                      <label
+                        htmlFor="lead-company"
+                        className="mb-1 block text-xs font-semibold text-[#0b1536]"
+                      >
+                        Organisation *
                       </label>
                       <input
                         id="lead-company"
                         autoComplete="organization"
                         type="text"
+                        required
                         value={leadForm.company}
                         onChange={(e) => setLeadForm({ ...leadForm, company: e.target.value })}
-                        placeholder="Apex Engineering Ltd"
+                        placeholder="Company name"
                         className="w-full rounded-xl border border-[#d5dff5] bg-[#f9fbff] px-4 py-2.5 text-sm text-[#0b1536] focus:border-[#1438f5] focus:bg-white focus:outline-none"
                       />
                     </div>
                     <div>
-                      <label htmlFor="lead-designation" className="mb-1 block text-xs font-semibold text-[#0b1536]">
-                        Role (optional)
+                      <label
+                        htmlFor="lead-designation"
+                        className="mb-1 block text-xs font-semibold text-[#0b1536]"
+                      >
+                        Role *
                       </label>
                       <input
                         id="lead-designation"
                         autoComplete="organization-title"
                         type="text"
+                        required
                         value={leadForm.designation}
                         onChange={(e) => setLeadForm({ ...leadForm, designation: e.target.value })}
-                        placeholder="CFO / Managing Director"
+                        placeholder="CFO / Board Member / Director"
                         className="w-full rounded-xl border border-[#d5dff5] bg-[#f9fbff] px-4 py-2.5 text-sm text-[#0b1536] focus:border-[#1438f5] focus:bg-white focus:outline-none"
                       />
                     </div>
                     <div>
-                      <label htmlFor="lead-contact-method" className="mb-1 block text-xs font-semibold text-[#0b1536]">
-                        Call format
+                      <label
+                        htmlFor="lead-contact-method"
+                        className="mb-1 block text-xs font-semibold text-[#0b1536]"
+                      >
+                        Consultation format
                       </label>
                       <select
                         id="lead-contact-method"
                         value={leadForm.contactMethod}
                         onChange={(e) => setLeadForm({ ...leadForm, contactMethod: e.target.value })}
                       >
-                        <option value="Video call">Video call (30 min)</option>
-                        <option value="Phone">Phone call</option>
-                        <option value="Email">Email reply first</option>
-                        <option value="WhatsApp">WhatsApp</option>
+                        <option value="Video call">Video consultation (30 min)</option>
+                        <option value="Phone">Telephone briefing</option>
+                        <option value="Email">Written introduction first</option>
                       </select>
                     </div>
                     <div>
-                      <label htmlFor="lead-phone" className="mb-1 block text-xs font-semibold text-[#0b1536]">
-                        Phone / WhatsApp{' '}
-                        {leadForm.contactMethod === 'Phone' || leadForm.contactMethod === 'WhatsApp'
-                          ? '*'
-                          : '(optional)'}
+                      <label
+                        htmlFor="lead-phone"
+                        className="mb-1 block text-xs font-semibold text-[#0b1536]"
+                      >
+                        Direct phone {leadForm.contactMethod === 'Phone' ? '*' : '(optional)'}
                       </label>
                       <input
                         id="lead-phone"
                         type="tel"
                         autoComplete="tel"
-                        required={
-                          leadForm.contactMethod === 'Phone' || leadForm.contactMethod === 'WhatsApp'
-                        }
+                        required={leadForm.contactMethod === 'Phone'}
                         value={leadForm.phone}
                         onChange={(e) => setLeadForm({ ...leadForm, phone: e.target.value })}
-                        placeholder="+91 98765 43210"
+                        placeholder="+91 ..."
                         className="w-full rounded-xl border border-[#d5dff5] bg-[#f9fbff] px-4 py-2.5 text-sm text-[#0b1536] focus:border-[#1438f5] focus:bg-white focus:outline-none"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label htmlFor="lead-turnover" className="mb-1 block text-xs font-semibold text-[#0b1536]">
-                      Annual revenue (optional)
-                    </label>
-                    <select
-                      id="lead-turnover"
-                      value={leadForm.turnover}
-                      onChange={(e) => setLeadForm({ ...leadForm, turnover: e.target.value })}
+                    <label
+                      htmlFor="lead-concern"
+                      className="mb-1 block text-xs font-semibold text-[#0b1536]"
                     >
-                      <option value="">Prefer not to say</option>
-                      <option>&lt; ₹25 Cr</option>
-                      <option>₹25 Cr – ₹100 Cr</option>
-                      <option>₹100 Cr – ₹250 Cr</option>
-                      <option>₹250 Cr+</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label htmlFor="lead-concern" className="mb-1 block text-xs font-semibold text-[#0b1536]">
-                      What would you like to discuss? *
+                      Context &amp; briefing priorities *
                     </label>
                     <textarea
                       id="lead-concern"
@@ -1009,7 +1157,7 @@ export default function App() {
                       required
                       value={leadForm.primaryConcern}
                       onChange={(e) => setLeadForm({ ...leadForm, primaryConcern: e.target.value })}
-                      placeholder="Briefly describe the issue or paste your summary from Financial Genie…"
+                      placeholder="Outline your priority governance, capital, risk, PMO or IT focus…"
                       className="w-full rounded-xl border border-[#d5dff5] bg-[#f9fbff] p-3.5 text-sm text-[#0b1536] focus:border-[#1438f5] focus:bg-white focus:outline-none"
                     />
                   </div>
@@ -1023,7 +1171,7 @@ export default function App() {
                         className="mt-0.5 h-4 w-4 rounded border-slate-300"
                       />
                       <span className="text-xs text-slate-600">
-                        I agree to Navigalex contacting me about this briefing. Please do not share confidential records until scope and NDA terms are agreed.
+                        I consent to Navigalex contacting me to schedule this executive briefing. Please refrain from uploading confidential records prior to NDA execution.
                       </span>
                     </label>
                     <button
@@ -1040,7 +1188,7 @@ export default function App() {
                     disabled={leadSubmitting}
                     className="w-full rounded-full bg-[#1438f5] py-3.5 text-sm font-bold text-white transition hover:bg-[#0e2cd4] disabled:opacity-60 cursor-pointer"
                   >
-                    {leadSubmitting ? 'Sending request…' : 'Confirm 30-Minute Briefing'}
+                    {leadSubmitting ? 'Submitting request…' : 'Book an Executive Briefing'}
                   </button>
                 </form>
               )}
@@ -1049,7 +1197,7 @@ export default function App() {
         )}
       </main>
 
-      {/* ══════════════ LIGHT EDITORIAL FOOTER ══════════════ */}
+      {/* ══════════════ FOOTER ══════════════ */}
       <footer className="border-t border-[#e4eaf8] bg-[#f7f9ff] px-4 py-10 text-xs text-slate-600 sm:px-6">
         <div className="mx-auto max-w-6xl space-y-6">
           <div className="grid gap-8 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)]">
@@ -1065,21 +1213,24 @@ export default function App() {
                 <span className="text-sm font-extrabold text-[#0b1536]">NAVIGALEX</span>
               </button>
               <p className="max-w-sm leading-relaxed text-slate-600">
-                Corporate advisory, back-office operations, PMO, and IT &amp; web delivery — helping leadership teams work as one.
+                Enterprise advisory across risk management, strategy, finance, PMO governance and enterprise IT delivery.
+              </p>
+              <p className="text-[11px] text-slate-500">
+                Standards in scope: {REGULATORY_STANDARDS.map((s) => s.code).join(' · ')}
               </p>
             </div>
 
             <div>
-              <h4 className="mb-2.5 font-bold text-[#0b1536]">Pages</h4>
+              <h4 className="mb-2.5 font-bold text-[#0b1536]">Advisory Pillars</h4>
               <ul className="space-y-1.5">
-                {NAV_ITEMS.map(([tab, label]) => (
-                  <li key={tab}>
+                {ADVISORY_PILLARS.map((pillar) => (
+                  <li key={pillar.id}>
                     <button
                       type="button"
-                      onClick={() => navigateToTab(tab)}
+                      onClick={() => navigateToPillar(pillar)}
                       className="hover:text-[#1438f5] transition"
                     >
-                      {label}
+                      {pillar.navLabel}
                     </button>
                   </li>
                 ))}
@@ -1087,8 +1238,35 @@ export default function App() {
             </div>
 
             <div>
-              <h4 className="mb-2.5 font-bold text-[#0b1536]">Terms &amp; Contact</h4>
+              <h4 className="mb-2.5 font-bold text-[#0b1536]">Navigation &amp; Governance</h4>
               <ul className="space-y-1.5">
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => navigateToTab('diagnostic')}
+                    className="hover:text-[#1438f5] transition"
+                  >
+                    Interactive Diagnostic
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => navigateToTab('insights')}
+                    className="hover:text-[#1438f5] transition"
+                  >
+                    Insights
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => openAssessmentForm('Executive Briefing request from footer')}
+                    className="hover:text-[#1438f5] transition"
+                  >
+                    Book an Executive Briefing
+                  </button>
+                </li>
                 <li>
                   <button
                     type="button"
@@ -1107,15 +1285,6 @@ export default function App() {
                     Scope Boundaries
                   </button>
                 </li>
-                <li>
-                  <button
-                    type="button"
-                    onClick={() => openAssessmentForm('Direct conversation with a practice lead')}
-                    className="hover:text-[#1438f5] transition"
-                  >
-                    Book a 30-min call
-                  </button>
-                </li>
               </ul>
             </div>
           </div>
@@ -1123,7 +1292,7 @@ export default function App() {
           <div className="border-t border-[#e4eaf8] pt-5 flex flex-col justify-between gap-2 text-[11px] text-slate-500 sm:flex-row">
             <p>© {new Date().getFullYear()} Navigalex Corporate Advisory. All rights reserved.</p>
             <p>
-              Advisory covers finance, back-office ops, ERM, controls, strategy, PMO &amp; IT/web builds within written scope — not statutory audit, legal advice, or tax filing.
+              Advisory covers risk management, strategy, finance, PMO governance &amp; IT within written client scopes — statutory audits and legal representation remain with licensed practitioners.
             </p>
           </div>
         </div>
@@ -1139,15 +1308,15 @@ export default function App() {
               </div>
               <div>
                 <h3 className="text-base font-bold text-[#0b1536]">Data Privacy Notice</h3>
-                <p className="text-xs text-slate-500">How we handle briefing requests</p>
+                <p className="text-xs text-slate-500">Confidential handling of briefing submissions</p>
               </div>
             </div>
             <div className="space-y-2.5 text-xs leading-relaxed text-slate-600">
               <p>
-                Details submitted through our briefing form or readiness checks are used solely to arrange your call and prepare relevant discussion points.
+                Information submitted via our diagnostic or briefing forms is used solely to prepare and schedule your executive consultation.
               </p>
               <p>
-                Avoid sharing bank logins, sensitive personal IDs, or confidential agreements before written scope and NDA terms are in place.
+                Do not transmit banking credentials, confidential personal records or unredacted legal agreements prior to written engagement and NDA execution.
               </p>
             </div>
             <div className="flex justify-end border-t border-[#eef2fb] pt-3">
@@ -1166,19 +1335,19 @@ export default function App() {
               </div>
               <div>
                 <h3 className="text-base font-bold text-[#0b1536]">Scope Boundaries</h3>
-                <p className="text-xs text-slate-500">Advisory scope and exclusions</p>
+                <p className="text-xs text-slate-500">Advisory governance and statutory exclusions</p>
               </div>
             </div>
             <div className="space-y-2.5 text-xs leading-relaxed text-slate-600">
               <p>
-                Navigalex delivers practical finance, back-office operations, risk, strategy, PMO, and IT/web development within a written engagement scope.
+                Navigalex delivers management advisory across risk management, strategy, finance, PMO governance and enterprise IT within written client scopes.
               </p>
               <p>
-                Statutory audits, legal representation, tax attestations, credit approvals, and regulated investment advice are outside scope unless carried out by separately authorised professionals.
+                Statutory audit opinions, formal tax attestations, legal representation and credit approvals are outside scope unless conducted by separately authorised professionals.
               </p>
             </div>
             <div className="flex justify-end border-t border-[#eef2fb] pt-3">
-              <ModalCloseButton onClick={() => setShowGuardrailsModal(false)} label="Close regulatory guardrails" />
+              <ModalCloseButton onClick={() => setShowGuardrailsModal(false)} label="Close scope boundaries" />
             </div>
           </div>
         </div>

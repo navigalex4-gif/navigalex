@@ -255,13 +255,13 @@ export default function GenieWorkspace({ onOpenAssessment, onNavigateTab }: Geni
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="text-xs font-bold tracking-wide text-[#1438f5]">
-                Financial Genie · Executive Scoping Engine
+                Executive Diagnostic · Guided Advisory Scoping
               </p>
               <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-[#0b1536] sm:text-3xl">
-                Find the right starting point in under a minute
+                Scope your leadership priority in three structured steps
               </h2>
               <p className="mt-1.5 max-w-2xl text-sm text-slate-600">
-                Pick what needs attention, add a touch of context, and get a Tailored Diagnostic Summary with a complimentary 30-minute discovery call.
+                Identify the core bottleneck, add operating context, and generate a Tailored Diagnostic Summary ahead of an executive discovery call.
               </p>
             </div>
 
@@ -315,10 +315,10 @@ export default function GenieWorkspace({ onOpenAssessment, onNavigateTab }: Geni
                 </h3>
                 <button
                   type="button"
-                  onClick={() => onNavigateTab('benchmarks')}
+                  onClick={() => onNavigateTab('diagnostic')}
                   className="inline-flex items-center gap-1 text-xs font-semibold text-[#1438f5] hover:underline"
                 >
-                  Or try the 3-minute readiness check <ArrowRight className="h-3.5 w-3.5" />
+                  Run Interactive Diagnostic <ArrowRight className="h-3.5 w-3.5" />
                 </button>
               </div>
 
@@ -425,7 +425,7 @@ export default function GenieWorkspace({ onOpenAssessment, onNavigateTab }: Geni
                             }
                             className="inline-flex items-center gap-1 rounded-full border border-[#d5dff5] bg-white px-4 py-1.5 text-xs font-semibold text-[#0b1536] hover:border-[#1438f5]"
                           >
-                            Book a 30-min call
+                            Book an Executive Briefing
                           </button>
                         </div>
                       </div>
@@ -651,14 +651,14 @@ export default function GenieWorkspace({ onOpenAssessment, onNavigateTab }: Geni
                       onClick={handleViewFullScope}
                       className="inline-flex min-h-10 items-center justify-center rounded-full border border-[#d5dff5] bg-white px-4 py-2 text-xs font-semibold text-[#0b1536] hover:border-[#1438f5]"
                     >
-                      See full scope
+                      Explore Pillar Scope
                     </button>
                     <button
                       type="button"
                       onClick={handleBookDiscoveryCall}
                       className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full bg-[#1438f5] px-5 py-2 text-xs font-bold text-white hover:bg-[#0e2cd4]"
                     >
-                      Book 30-Min Discovery Call <ArrowRight className="h-3.5 w-3.5" />
+                      Book an Executive Briefing <ArrowRight className="h-3.5 w-3.5" />
                     </button>
                   </div>
                 </div>

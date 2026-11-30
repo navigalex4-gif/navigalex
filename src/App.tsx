@@ -15,7 +15,6 @@ import {
   ADVISORY_PILLARS,
   BRIEFING_TIME_WINDOWS,
   getNextBusinessDays,
-  REGULATORY_STANDARDS,
   SYNERGY_PATHWAYS,
 } from './lib/advisoryFramework';
 
@@ -408,11 +407,11 @@ export default function App() {
               <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:items-center">
                 <div>
                   <p className="text-xs font-bold tracking-wide text-[#1438f5]">
-                    Advisory, Back-Office &amp; IT Delivery
+                    Corporate Advisory &amp; Governance
                   </p>
                   <h1 className="mt-4 text-4xl font-extrabold tracking-tight text-[#0b1536] sm:text-6xl leading-[1.06]">
-                    Finance, risk and delivery.{' '}
-                    <span className="text-[#1438f5]">Moving as one.</span>
+                    Governance, risk and financial transformation.{' '}
+                    <span className="text-[#1438f5]">One integrated advisory partner.</span>
                   </h1>
                   <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">
                     Navigalex works beside founders, CFOs, and boards—bringing together financial clarity, strong controls, dependable back-office operations, and IT &amp; web delivery under one roof.
@@ -443,9 +442,7 @@ export default function App() {
                     </button>
                   </div>
 
-                  <p className="mt-8 text-xs font-medium text-slate-500">
-                    Aligned with {REGULATORY_STANDARDS.map((s) => s.code).join(' · ')}
-                  </p>
+                  
                 </div>
 
                 {/* Clean Light Proof Card */}
@@ -460,11 +457,11 @@ export default function App() {
                   <div className="space-y-3 border-y border-[#eef2fb] py-4 text-sm">
                     <div>
                       <p className="font-bold text-[#0b1536]">vCFO, Cash &amp; Back-Office Ops</p>
-                      <p className="text-xs text-slate-600">13-week liquidity, bookkeeping &amp; MIS, IFRS / US GAAP readiness</p>
+                      <p className="text-xs text-slate-600">Liquidity planning, bookkeeping &amp; management reporting</p>
                     </div>
                     <div>
                       <p className="font-bold text-[#0b1536]">ERM &amp; Stronger Controls</p>
-                      <p className="text-xs text-slate-600">Process resilience, internal audit walkthroughs &amp; SOX / IFC prep</p>
+                      <p className="text-xs text-slate-600">Process resilience, internal audit and control readiness</p>
                     </div>
                     <div>
                       <p className="font-bold text-[#0b1536]">PMO, IT &amp; Web Delivery</p>
@@ -472,9 +469,7 @@ export default function App() {
                     </div>
                   </div>
 
-                  <p className="text-xs leading-relaxed text-slate-600">
-                    <strong className="text-[#0b1536]">Recent mandate:</strong> “Successfully restructured project baselines, RAID tracking, and vendor accountability for a multi-million-dollar digital transformation program.”
-                  </p>
+                  
                 </div>
               </div>
             </section>
@@ -502,7 +497,7 @@ export default function App() {
                   <div className="max-w-xl">
                     <p className="text-xs font-bold text-[#1438f5]">Where we help</p>
                     <h2 className="mt-1 text-3xl font-extrabold tracking-tight text-[#0b1536]">
-                      Four outcomes. Zero filler.
+                      Business outcomes that matter.
                     </h2>
                   </div>
                   <button
@@ -536,9 +531,7 @@ export default function App() {
                         <p className="text-xs text-slate-500">
                           <strong className="text-slate-700">Mechanisms:</strong> {pillar.mechanisms.join(' · ')}
                         </p>
-                        <p className="rounded-xl bg-[#f7f9ff] border border-[#e6ecfa] px-3.5 py-2.5 text-xs text-slate-700">
-                          <strong className="text-[#0b1536]">Case note:</strong> {pillar.anonymizedCaseSummary}
-                        </p>
+                        
                       </div>
 
                       <div className="mt-5 flex items-center justify-between border-t border-[#eef2fb] pt-4">

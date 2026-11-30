@@ -461,8 +461,8 @@ export default function App() {
           <section className="bg-slate-950 text-white px-5 py-14 sm:py-20">
             <div className="mx-auto max-w-6xl">
               <p className="text-xs font-bold uppercase tracking-widest text-blue-300">Enterprise advisory &amp; governance</p>
-              <h1 className="mt-4 max-w-4xl text-4xl font-bold tracking-tight sm:text-6xl">Stronger governance. Better financial decisions. Resilient operations.</h1>
-              <p className="mt-5 max-w-2xl text-lg text-slate-300">Integrated finance, risk, strategy, project delivery and digital advisory for leadership teams facing complex business challenges.</p>
+              <h1 className="mt-4 max-w-4xl text-4xl font-bold tracking-tight sm:text-6xl">Where finance, risk and strategy meet.</h1>
+              <p className="mt-5 max-w-2xl text-lg text-slate-300">Clarity in complexity. Confidence in every decision.</p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <button onClick={() => openAssessmentForm('Executive briefing — complimentary 30-minute discovery call requested')} className="rounded-xl bg-blue-600 px-5 py-3 font-bold">Request an executive briefing</button>
                 <button onClick={() => document.getElementById('executive-diagnostic')?.scrollIntoView({behavior:'smooth'})} className="rounded-xl border border-slate-500 px-5 py-3 font-bold">Run interactive diagnostic</button>

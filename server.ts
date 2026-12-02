@@ -870,81 +870,34 @@ Respond with ONLY a JSON object (no markdown fences, no extra commentary) in exa
       'Working Together: vCFO cash plans, back-office MIS, ERM risk limits, PMO checkpoints, and IT/web workflows reinforce each other under one roof.'
     ].join('\n');
 
-    const prompt = 'You are Financial Genie, Navigalex’s guided scoping assistant. Write in plain, warm, crisp UK/India corporate English (use words like optimisation, program, statutory compliance, rigorous governance naturally — avoid stiff AI buzzwords and hype). Stick strictly to the conversation and the four advisory pillars below (covering finance, back-office operations, risk/controls, board strategy, PMO, and IT & web development). Highlight business results first and how vCFO, back-office ops, ERM, PMO, and IT/web work together, and invite the user to book a complimentary 30-minute discovery call with a practice lead. Do not invent prices, client names, or legal claims. Never claim statutory audit sign-off, legal representation, tax filing, or guaranteed outcomes. Ask users not to share confidential account numbers or unredacted documents. Keep replies short, natural, and practical.\n\nAdvisory framework:\n' + serviceCatalog + '\n\nConversation:\n' +
-      (conversation || '(none)') + '\n\nCurrent question:\n' + message;
-
-    // Deterministic guidance keeps common scoping questions helpful even without an external AI key.
-    const serviceAnswers: Array<{ match: RegExp; reply: string }> = [
-      {
-        match: /contract|collections|receivables?|overdue invoice|late payment|customer payment|customers? (?:are )?paying late|paying late/i,
-        reply: '**Commercial Contracts & Collections Review (Contract & Collections Review)** helps tighten risky payment terms and build a clear follow-up plan for overdue bills (typically 5–7 working days). You can book a complimentary 30-minute discovery call to agree scope; note this is commercial advisory rather than legal representation or debt collection.'
-      },
-      {
-        match: /back[- ]?office|bookkeeping|payroll|reconciliation|AP\/AR|MIS pack|accounting desk|admin ops|shared services|vendor billing/i,
-        reply: '**Managed Back-Office, Finance Ops & MIS Desk** handles daily bookkeeping, AP/AR processing, bank reconciliations, payroll coordination, statutory compliance trackers, and clean month-end MIS packs (2-week setup or ongoing desk). It feeds reliable numbers straight into vCFO planning and automated web dashboards.'
-      },
-      {
-        match: /web dev|website|web app|client portal|custom portal|custom software|API integration|frontend|backend|UI\/UX|dashboard build|IT dev|maintenance/i,
-        reply: '**IT Systems, Custom Web Dev & Client Portals** delivers responsive corporate websites, self-service client/vendor portals, internal MIS dashboards, API links, and ongoing maintenance alongside PMO milestones and ITGC hygiene (typically 2–6 weeks by milestone).'
-      },
-      {
-        match: /digital|IT operations|ITGC|cyber|software|workflow|SaaS|ERP|systems|technology|automation/i,
-        reply: '**Digital Workflows & IT Governance Review (Digital Workflow & Systems Review)** maps one key workflow to cut manual handoffs and tighten IT General Controls (ITGC) before buying new software (typically 5–7 working days). It sits alongside our SOX/IFC control and vCFO work.'
-      },
-      {
-        match: /project|milestone|delivery|over budget|delayed|delay|PMO|dependency|turnaround|RAID log|baseline/i,
-        reply: '**PMO Baseline & Program Recovery Review (Project Delivery & Recovery Review)** resets slipping project baselines, cleans up RAID tracking, and keeps vendors on schedule (typically 5–7 working days), tied directly to capital spending gates.'
-      },
-      {
-        match: /strategy|market entry|new market|new product|growth options|M&A|capital allocation|competitive|portfolio choice/i,
-        reply: '**Growth Options & M&A Readiness Sprint (Strategy & Market Growth Sprint)** compares up to three big growth or turnaround choices side by side with clear economics and downside bounds (typically 7–10 working days), connecting straight into vCFO budgets.'
-      },
-      {
-        match: /growth decisions|owner decisions|board|governance|accountability|decision ownership|responsibilit|leadership review/i,
-        reply: '**Leadership & Decision Governance Sprint (Growth & Governance Sprint)** clarifies who decides, who signs off, and how monthly leadership reviews run across ESG and governance standards (typically 7–10 working days).'
-      },
-      {
-        match: /risk management|business risks|risk register|third.party|vendor risk|ERM|assurance|reputation/i,
-        reply: '**Business Risk & Assurance Review (Risk Management & Assurance Review)** turns scattered leadership worries into a ranked ERM risk register with named owners and review dates aligned to SOX/IFC and ESG (typically 5–10 working days).'
-      },
-      {
-        match: /controls|compliance|process|fraud|approval|internal control|SOX|IFC|internal audit|control gap/i,
-        reply: '**Control Environment & Process Resilience (Controls & Fraud-Prevention Snapshot)** strengthens approvals and maker-checker rules—using internal audit walkthroughs and SOX/IFC checks behind the scenes to spot and close gaps (typically 5–10 working days). It is advisory prep, not a statutory audit opinion.'
-      },
-      {
-        match: /lender|funding|loan|borrow|DSCR|debt.service|facility|capex|financing|credit readiness|IFRS|US GAAP/i,
-        reply: '**Lender & Funding Readiness Check** tests your DSCR story, aligns IFRS/US GAAP notes, and spots missing data before you walk into a bank or credit meeting (typically 5–7 working days). Book a free 30-minute discovery call to talk through your numbers.'
-      },
-      {
-        match: /financial clarity|cash flow|working capital|cash|cost|profit|margin|vCFO|optimisation|financial/i,
-        reply: '**vCFO & Cash-Flow Transformation (Financial Clarity Check)** builds a reliable 13-week rolling cash plan and spots quick cost optimisation wins—connecting smoothly with ERM risk limits and PMO delivery (typically 5–7 working days).'
-      }
-    ];
-    const matchedService = serviceAnswers.find((item) => item.match.test(message));
-    if (matchedService) return res.json({ success: true, reply: matchedService.reply, modelUsed: 'navigalex-service-catalogue', provider: 'catalogue' });
+    const prompt = [
+      "You are Financial Genie, Navigalex’s advisory assistant. Answer the visitor’s latest question directly, in the language and script they use, including Roman Hindi or Hinglish.",
+      "Use the conversation for follow-ups. For a greeting, greet them briefly and ask what they need. For a concrete problem, use the details they gave and offer one practical next step. Ask one focused question only if it helps.",
+      "Use the framework below for claims about Navigalex. Mention only services relevant to the question. Do not invent prices, client names, live data, legal authority or guarantees. Never request confidential identifiers.",
+      "Advisory framework:", serviceCatalog,
+      "Previous conversation:", conversation || "(none)",
+      "Current question:", message
+    ].join('\n\n');
 
     const providers: Array<{ name: string; run: () => Promise<ProviderResponse | null> }> = [
       { name: 'claude', run: () => analyzeWithClaude(prompt) },
       { name: 'gemini', run: () => analyzeWithGemini(prompt) },
       { name: 'vertex', run: () => analyzeWithVertex(prompt) }
     ];
-    const failures: string[] = [];
     for (const provider of providers) {
       try {
         const result = await provider.run();
-        if (result?.text?.trim()) return res.json({ success: true, reply: result.text.trim(), modelUsed: result.model, provider: provider.name });
-        failures.push(provider.name + ': unavailable');
-      } catch (err: any) {
-        failures.push(provider.name + ': ' + (err?.message || String(err)));
+        if (result?.text?.trim()) {
+          return res.json({ success: true, reply: result.text.trim(), modelUsed: result.model, provider: provider.name });
+        }
+      } catch {
+        console.warn('[bot/chat] AI request failed for provider:', provider.name);
       }
     }
-    console.warn('[bot/chat] Dynamic AI unavailable; returning the published service catalogue fallback. Providers attempted:', failures.map((item) => item.split(':')[0]).join(', ') || 'none');
-    return res.json({
-      success: true,
-      modelUsed: 'navigalex-service-catalogue',
-      provider: 'catalogue-fallback',
+    return res.status(503).json({
+      success: false,
       dynamicAiAvailable: false,
-      reply: 'Our open Q&A helper is offline at the moment, so here is a quick map of where we help:\n\n• Stronger Controls & Operational Resilience (SOX, IFC, ERM, Internal Audit) — Business Risk & Assurance Review; Control Environment & Process Resilience.\n• Capital Efficiency, Finance Ops & Back-Office (vCFO, AP/AR, MIS, IFRS, US GAAP) — vCFO & Cash-Flow Transformation; Managed Back-Office, Finance Ops & MIS Desk; Commercial Contracts & Collections Review; Lender & Funding Readiness Check.\n• Growth Strategy & Boardroom Decisions (ESG, Capital Allocation) — Leadership & Decision Governance Sprint; Growth Options & M&A Readiness Sprint.\n• Project Delivery, IT & Web Development (PMO, ITGC, Web Apps) — PMO Baseline & Program Recovery Review; Digital Workflows & IT Governance Review; IT Systems, Custom Web Dev & Client Portals.\n\nPick an area above to build your diagnostic summary and book a free 30-minute call with a practice lead.'
+      error: 'Genie is temporarily unavailable. Please try again later.'
     });
   });
 

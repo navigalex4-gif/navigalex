@@ -37,7 +37,7 @@ assert(server.includes('RESEND_API_KEY') && server.includes('INQUIRY_TO_EMAIL'),
 assert(server.includes('persistState'), 'file persistence adapter exists');
 assert(server.includes('calculationDisclaimer'), 'financial output labels DSCR as indicative');
 assert(server.includes('preferredSlot'), 'inquiry API captures scheduled briefing slot');
-assert(server.includes("dynamicAiAvailable: false") && server.includes("provider: 'catalogue-fallback'"), 'chat returns a helpful catalogue fallback instead of failing when AI providers are unavailable');
+assert(server.includes("dynamicAiAvailable: false") && !server.includes("modelUsed: 'navigalex-service-catalogue'"), 'Genie reports provider outages without presenting scripted answers as live replies');
 assert(server.includes('((debtors / 100) / t) * 100'), 'overdue receivables share is calculated as a percentage, with units converted');
 
 // ─── Light Theme, Non-AI Copy & Outcome Pillars ───

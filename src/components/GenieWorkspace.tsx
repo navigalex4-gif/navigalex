@@ -231,6 +231,7 @@ export default function GenieWorkspace({ onOpenAssessment, onNavigateTab }: Geni
       ]);
     } catch (error) {
       if (requestVersion !== chatRequestVersion.current) return;
+      setChatInput((draft) => draft || question);
       setChatError(
         error instanceof Error ? error.message : 'Could not reach Financial Genie right now.'
       );

@@ -283,21 +283,16 @@ async function main() {
     assert(validCibil.response.ok && validCibil.data.success, 'DSCR scanner accepts valid financial inputs');
     assert(validCibil.data.report.overdueReceivablesShareOfTurnover === '5.00%', 'DSCR scanner expresses overdue receivables as the correct percentage');
 
-    const collections = await request('/api/bot/chat', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ message: 'Customers are paying late', history: [], visitorId: 'runtime-smoke-test' })
-    });
-    assert(collections.response.ok && collections.data.success, 'chat routes late-payment questions without an AI provider');
-    assert(collections.data.reply.includes('Contract & Collections Review'), 'late-payment chat returns the matching service recommendation');
-
-    const genericChat = await request('/api/bot/chat', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ message: 'Can you help me choose the right service?', history: [], visitorId: 'runtime-smoke-test' })
-    });
-    assert(genericChat.response.ok && genericChat.data.success, 'chat returns a catalogue fallback when no AI provider is configured');
-    assert(genericChat.data.provider === 'catalogue-fallback' && genericChat.data.dynamicAiAvailable === false, 'chat clearly identifies its no-AI fallback response');
+    for (const message of ['Customers are paying late', 'Kya kya kar sakte ho?']) {
+      const chat = await request('/api/bot/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message, history: [], visitorId: 'runtime-smoke-test' })
+      });
+      assert(chat.response.status === 503 && chat.data.success === false &&
+        chat.data.dynamicAiAvailable === false && !chat.data.reply,
+        'chat reports provider unavailability for: ' + message);
+    }
 
     const invalidInquiry = await request('/api/inquiries/submit', {
       method: 'POST',

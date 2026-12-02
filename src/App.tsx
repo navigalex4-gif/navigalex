@@ -103,6 +103,8 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    const pageLabel = NAV_ITEMS.find(([tab]) => tab === activeTab)?.[1] ?? (activeTab === 'admin' ? 'Admin' : 'Request a scoping call');
+    document.title = activeTab === 'home' ? 'Navigalex | Corporate Advisory, Risk & Financial Clarity' : pageLabel + ' | Navigalex';
     const scrollToTop = () => {
       window.scrollTo(0, 0);
       document.documentElement.scrollTop = 0;
@@ -171,7 +173,14 @@ export default function App() {
     if (!modalOpen) return;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+    const trigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const closeButton = document.querySelector<HTMLButtonElement>('[data-policy-dialog] button');
+    closeButton?.focus();
     const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Tab' && closeButton) {
+        event.preventDefault();
+        closeButton.focus();
+      }
       if (event.key !== 'Escape') return;
       if (showPrivacyModal) setShowPrivacyModal(false);
       else if (showGuardrailsModal) setShowGuardrailsModal(false);
@@ -179,6 +188,7 @@ export default function App() {
     document.addEventListener('keydown', onKeyDown);
     return () => {
       document.body.style.overflow = previousOverflow;
+      trigger?.focus();
       document.removeEventListener('keydown', onKeyDown);
     };
   }, [showPrivacyModal, showGuardrailsModal]);
@@ -198,6 +208,10 @@ export default function App() {
       admin: '/admin',
     };
     const nextPath = paths[resolved];
+    if (resolved === 'services' && activeTab === 'services' && window.location.search) {
+      window.location.assign('/services');
+      return;
+    }
     const currentUrl = window.location.pathname + window.location.search;
     const keepServiceDeepLink =
       resolved === 'services' && window.location.pathname.toLowerCase().startsWith('/services');
@@ -214,6 +228,8 @@ export default function App() {
       setLeadForm((prev) => ({ ...prev, primaryConcern: concern }));
     }
     setLeadSubmitted(false);
+    setLeadSubmitError('');
+    setMobileMenuOpen(false);
     setShowPrivacyModal(false);
     setShowGuardrailsModal(false);
     window.history.pushState(null, '', '/contact');
@@ -330,6 +346,7 @@ export default function App() {
                 key={tab + '-' + label}
                 type="button"
                 onClick={() => navigateToTab(tab)}
+                aria-current={activeTab === tab ? 'page' : undefined}
                 className={`rounded-full px-4 py-1.5 text-sm font-medium whitespace-nowrap transition cursor-pointer ${
                   activeTab === tab
                     ? 'bg-[#eef2ff] text-[#1438f5] font-semibold'
@@ -371,6 +388,7 @@ export default function App() {
                   key={tab + '-' + label}
                   type="button"
                   onClick={() => navigateToTab(tab)}
+                aria-current={activeTab === tab ? 'page' : undefined}
                   className={`min-h-11 rounded-xl px-4 py-2.5 text-left text-sm font-medium ${
                     activeTab === tab
                       ? 'bg-[#eef2ff] text-[#1438f5] font-semibold'
@@ -474,6 +492,66 @@ export default function App() {
               </div>
             </section>
 
+            {/* 3. FOUR OUTCOME PILLARS (LIGHT & AIRY) */}
+            <section className="bg-white py-16 sm:py-20 px-4 sm:px-6">
+              <div className="mx-auto max-w-6xl space-y-10">
+                <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+                  <div className="max-w-xl">
+                    <p className="text-xs font-bold text-[#1438f5]">Where we help</p>
+                    <h2 className="mt-1 text-3xl font-extrabold tracking-tight text-[#0b1536]">
+                      Where does your business need help?
+                    </h2>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => navigateToTab('services')}
+                    className="inline-flex items-center gap-1.5 self-start text-sm font-semibold text-[#1438f5] hover:underline md:self-auto"
+                  >
+                    Browse all services <ArrowRight className="h-4 w-4" />
+                  </button>
+                </div>
+
+                <div className="grid gap-5 md:grid-cols-2">
+                  {ADVISORY_PILLARS.map((pillar) => (
+                    <article
+                      key={pillar.id}
+                      className="navigalex-card flex flex-col justify-between rounded-2xl p-6"
+                    >
+                      <div className="space-y-3">
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="font-bold text-[#1438f5]">
+                            {pillar.badge}
+                          </span>
+                        </div>
+                        <h3 className="text-xl font-extrabold text-[#0b1536]">
+                          {pillar.title}
+                        </h3>
+                        <p className="text-sm leading-relaxed text-slate-600">
+                          {pillar.outcomeSummary}
+                        </p>
+
+                        
+                      </div>
+
+                      <div className="mt-5 flex items-center justify-between border-t border-[#eef2fb] pt-4">
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            window.history.pushState(null, '', `/services?category=${pillar.id}`);
+                            setActiveTab('services');
+                          }}
+                          className="text-xs font-bold text-[#1438f5] hover:underline"
+                        >
+                          Explore services →
+                        </button>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </div>
+            </section>
+
             {/* 2. GUIDED SCOPING ENGINE (FINANCIAL GENIE) */}
             <div id="executive-diagnostic" className="bg-[#f7f9ff] border-b border-[#e8eefb]">
               <Suspense
@@ -489,69 +567,6 @@ export default function App() {
                 />
               </Suspense>
             </div>
-
-            {/* 3. FOUR OUTCOME PILLARS (LIGHT & AIRY) */}
-            <section className="bg-white py-16 sm:py-20 px-4 sm:px-6">
-              <div className="mx-auto max-w-6xl space-y-10">
-                <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-                  <div className="max-w-xl">
-                    <p className="text-xs font-bold text-[#1438f5]">Where we help</p>
-                    <h2 className="mt-1 text-3xl font-extrabold tracking-tight text-[#0b1536]">
-                      Business outcomes that matter.
-                    </h2>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => navigateToTab('services')}
-                    className="inline-flex items-center gap-1.5 self-start text-sm font-semibold text-[#1438f5] hover:underline md:self-auto"
-                  >
-                    See all scopes &amp; deliverables <ArrowRight className="h-4 w-4" />
-                  </button>
-                </div>
-
-                <div className="grid gap-5 md:grid-cols-2">
-                  {ADVISORY_PILLARS.map((pillar, idx) => (
-                    <article
-                      key={pillar.id}
-                      className="navigalex-card flex flex-col justify-between rounded-2xl p-6"
-                    >
-                      <div className="space-y-3">
-                        <div className="flex items-center justify-between text-xs">
-                          <span className="font-bold text-[#1438f5]">
-                            0{idx + 1} · {pillar.badge}
-                          </span>
-                          <span className="text-slate-400">{pillar.regulatoryTags.slice(0, 3).join(' · ')}</span>
-                        </div>
-                        <h3 className="text-xl font-extrabold text-[#0b1536]">
-                          {pillar.title}
-                        </h3>
-                        <p className="text-sm leading-relaxed text-slate-600">
-                          {pillar.outcomeSummary}
-                        </p>
-                        <p className="text-xs text-slate-500">
-                          <strong className="text-slate-700">Mechanisms:</strong> {pillar.mechanisms.join(' · ')}
-                        </p>
-                        
-                      </div>
-
-                      <div className="mt-5 flex items-center justify-between border-t border-[#eef2fb] pt-4">
-                        <span className="text-xs text-slate-500">{pillar.synergyPair}</span>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            window.history.pushState(null, '', `/services?category=${pillar.id}`);
-                            setActiveTab('services');
-                          }}
-                          className="text-xs font-bold text-[#1438f5] hover:underline"
-                        >
-                          Explore pillar →
-                        </button>
-                      </div>
-                    </article>
-                  ))}
-                </div>
-              </div>
-            </section>
 
             {/* 4. HOW THE PIECES CONNECT */}
             <section className="border-y border-[#e8eefb] bg-[#f7f9ff] py-14 sm:py-18 px-4 sm:px-6">
@@ -574,6 +589,7 @@ export default function App() {
                         <button
                           key={pathway.id}
                           type="button"
+                          aria-pressed={active}
                           onClick={() => setActiveSynergyId(pathway.id)}
                           className={`w-full rounded-2xl border p-4 text-left transition ${
                             active
@@ -633,7 +649,7 @@ export default function App() {
                         }}
                         className="rounded-full border border-[#d5dff5] bg-white px-5 py-2 text-xs font-semibold text-[#0b1536] hover:border-[#1438f5]"
                       >
-                        View anchor scope
+                        View service scope
                       </button>
                     </div>
                   </div>
@@ -663,20 +679,6 @@ export default function App() {
                   </button>
                 </div>
 
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                  {[
-                    { n: '01', t: 'Discover', d: 'A 30-minute conversation to understand what is stuck and why.' },
-                    { n: '02', t: 'Scope', d: 'Clear deliverables, inputs, timeline, and fees agreed in writing.' },
-                    { n: '03', t: 'Deliver', d: 'Hands-on finance, back-office, control, PMO, or web delivery built around your team.' },
-                    { n: '04', t: 'Review', d: 'Walk through findings together and support steady ongoing run.' },
-                  ].map((step) => (
-                    <div key={step.n} className="rounded-2xl border border-[#e3eaf9] bg-white p-5">
-                      <span className="text-xs font-bold text-[#1438f5]">{step.n}</span>
-                      <h3 className="mt-1.5 text-base font-bold text-[#0b1536]">{step.t}</h3>
-                      <p className="mt-1 text-xs leading-relaxed text-slate-600">{step.d}</p>
-                    </div>
-                  ))}
-                </div>
               </div>
             </section>
           </>
@@ -691,7 +693,7 @@ export default function App() {
               </div>
             }
           >
-            <ServicesPage onInquiry={openAssessmentForm} onNavigateTab={navigateToTab} />
+            <ServicesPage onInquiry={openAssessmentForm} />
           </Suspense>
         )}
 
@@ -732,7 +734,7 @@ export default function App() {
                   desc: 'Talk through priorities with a practice lead and confirm whether finance, back-office ops, ERM, PMO, or IT/web delivery fits best.',
                 },
                 {
-                  title: 'Agree written scope & fixed commercials',
+                  title: 'Agree on scope, timing and fees',
                   desc: 'Review deliverables, timeline, and exactly what information is needed from your team.',
                 },
                 {
@@ -754,6 +756,7 @@ export default function App() {
                 </li>
               ))}
             </ol>
+            <a className="inline-flex min-h-11 items-center rounded-full bg-[#1438f5] px-5 text-sm font-bold text-white" href="/contact">Request a scoping call</a>
           </section>
         )}
 
@@ -794,6 +797,7 @@ export default function App() {
                 </article>
               ))}
             </div>
+            <a className="inline-flex min-h-11 items-center font-bold text-[#1438f5] underline" href="/services">Explore advisory services</a>
           </section>
         )}
 
@@ -918,34 +922,6 @@ export default function App() {
                       />
                     </div>
                     <div>
-                      <label htmlFor="lead-company" className="mb-1 block text-xs font-semibold text-[#0b1536]">
-                        Company (optional)
-                      </label>
-                      <input
-                        id="lead-company"
-                        autoComplete="organization"
-                        type="text"
-                        value={leadForm.company}
-                        onChange={(e) => setLeadForm({ ...leadForm, company: e.target.value })}
-                        placeholder="Apex Engineering Ltd"
-                        className="w-full rounded-xl border border-[#d5dff5] bg-[#f9fbff] px-4 py-2.5 text-sm text-[#0b1536] focus:border-[#1438f5] focus:bg-white focus:outline-none"
-                      />
-                    </div>
-                    <div>
-                      <label htmlFor="lead-designation" className="mb-1 block text-xs font-semibold text-[#0b1536]">
-                        Role (optional)
-                      </label>
-                      <input
-                        id="lead-designation"
-                        autoComplete="organization-title"
-                        type="text"
-                        value={leadForm.designation}
-                        onChange={(e) => setLeadForm({ ...leadForm, designation: e.target.value })}
-                        placeholder="CFO / Managing Director"
-                        className="w-full rounded-xl border border-[#d5dff5] bg-[#f9fbff] px-4 py-2.5 text-sm text-[#0b1536] focus:border-[#1438f5] focus:bg-white focus:outline-none"
-                      />
-                    </div>
-                    <div>
                       <label htmlFor="lead-contact-method" className="mb-1 block text-xs font-semibold text-[#0b1536]">
                         Call format
                       </label>
@@ -982,6 +958,37 @@ export default function App() {
                     </div>
                   </div>
 
+                  <details className="rounded-xl border border-[#e3eaf9] p-4">
+                    <summary className="cursor-pointer text-sm font-semibold">Add company details (optional)</summary>
+                    <div className="mt-3 grid gap-4 sm:grid-cols-2">
+                    <div>
+                      <label htmlFor="lead-company" className="mb-1 block text-xs font-semibold text-[#0b1536]">
+                        Company (optional)
+                      </label>
+                      <input
+                        id="lead-company"
+                        autoComplete="organization"
+                        type="text"
+                        value={leadForm.company}
+                        onChange={(e) => setLeadForm({ ...leadForm, company: e.target.value })}
+                        placeholder="Apex Engineering Ltd"
+                        className="w-full rounded-xl border border-[#d5dff5] bg-[#f9fbff] px-4 py-2.5 text-sm text-[#0b1536] focus:border-[#1438f5] focus:bg-white focus:outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="lead-designation" className="mb-1 block text-xs font-semibold text-[#0b1536]">
+                        Role (optional)
+                      </label>
+                      <input
+                        id="lead-designation"
+                        autoComplete="organization-title"
+                        type="text"
+                        value={leadForm.designation}
+                        onChange={(e) => setLeadForm({ ...leadForm, designation: e.target.value })}
+                        placeholder="CFO / Managing Director"
+                        className="w-full rounded-xl border border-[#d5dff5] bg-[#f9fbff] px-4 py-2.5 text-sm text-[#0b1536] focus:border-[#1438f5] focus:bg-white focus:outline-none"
+                      />
+                    </div>
                   <div>
                     <label htmlFor="lead-turnover" className="mb-1 block text-xs font-semibold text-[#0b1536]">
                       Annual revenue (optional)
@@ -999,6 +1006,9 @@ export default function App() {
                     </select>
                   </div>
 
+                    </div>
+                  </details>
+
                   <div>
                     <label htmlFor="lead-concern" className="mb-1 block text-xs font-semibold text-[#0b1536]">
                       What would you like to discuss? *
@@ -1009,7 +1019,7 @@ export default function App() {
                       required
                       value={leadForm.primaryConcern}
                       onChange={(e) => setLeadForm({ ...leadForm, primaryConcern: e.target.value })}
-                      placeholder="Briefly describe the issue or paste your summary from Financial Genie…"
+                      placeholder="What decision or problem should we focus on?"
                       className="w-full rounded-xl border border-[#d5dff5] bg-[#f9fbff] p-3.5 text-sm text-[#0b1536] focus:border-[#1438f5] focus:bg-white focus:outline-none"
                     />
                   </div>
@@ -1077,6 +1087,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => navigateToTab(tab)}
+                aria-current={activeTab === tab ? 'page' : undefined}
                       className="hover:text-[#1438f5] transition"
                     >
                       {label}
@@ -1131,7 +1142,7 @@ export default function App() {
 
       {/* ══════════════ MODALS ══════════════ */}
       {showPrivacyModal && (
-        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 p-4 backdrop-blur-xs">
+        <div role="dialog" aria-modal="true" aria-label="Data Privacy Notice" data-policy-dialog className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 p-4 backdrop-blur-xs">
           <div className="my-auto w-full max-w-xl rounded-2xl border border-[#dce4f8] bg-white p-6 shadow-xl space-y-4">
             <div className="flex items-center gap-3 border-b border-[#eef2fb] pb-3">
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#eef2ff] text-[#1438f5]">
@@ -1158,7 +1169,7 @@ export default function App() {
       )}
 
       {showGuardrailsModal && (
-        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 p-4 backdrop-blur-xs">
+        <div role="dialog" aria-modal="true" aria-label="Scope Boundaries" data-policy-dialog className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 p-4 backdrop-blur-xs">
           <div className="my-auto w-full max-w-xl rounded-2xl border border-[#dce4f8] bg-white p-6 shadow-xl space-y-4">
             <div className="flex items-center gap-3 border-b border-[#eef2fb] pb-3">
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#eef2ff] text-[#1438f5]">

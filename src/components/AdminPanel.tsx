@@ -443,7 +443,6 @@ export default function AdminPanel({ onBackToSite }: AdminPanelProps) {
             </p>
           </div>
 
-          <p className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs leading-relaxed text-slate-600">Administrator login details are supplied by the site owner and are never displayed here.</p>
 
           {loginError && (
             <div className="p-3.5 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700 flex items-center gap-2">
@@ -454,12 +453,13 @@ export default function AdminPanel({ onBackToSite }: AdminPanelProps) {
 
           <form onSubmit={handleLogin} className="space-y-4">
             <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1.5">User Name</label>
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1.5" htmlFor="admin-username">User Name</label>
               <div className="relative">
                 <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
                 <input
                   type="text"
                   required
+                  id="admin-username" autoComplete="username"
                   value={loginUsername}
                   onChange={e => setLoginUsername(e.target.value)}
                   placeholder="Admin username or email"
@@ -469,12 +469,13 @@ export default function AdminPanel({ onBackToSite }: AdminPanelProps) {
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1.5">Password</label>
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1.5" htmlFor="admin-password">Password</label>
               <div className="relative">
                 <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
                 <input
                   type="password"
                   required
+                  id="admin-password" autoComplete="current-password"
                   value={loginPassword}
                   onChange={e => setLoginPassword(e.target.value)}
                   placeholder="Enter admin password"
@@ -511,7 +512,7 @@ export default function AdminPanel({ onBackToSite }: AdminPanelProps) {
     <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col font-['Inter'] selection:bg-blue-600 selection:text-white">
       {/* Top Admin Bar in White & Deep Blue */}
       <header className="bg-white/95 border-b border-blue-100 sticky top-0 z-40 backdrop-blur-md shadow-xs">
-        <div className="max-w-7xl mx-auto px-6 h-18 flex items-center justify-between">
+        <div className="max-w-7xl mx-auto px-3 py-2 flex flex-wrap gap-2 items-center justify-between sm:px-6 sm:min-h-18">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center shadow-md shadow-blue-500/20">
               <Shield className="w-5 h-5 text-white" />
@@ -523,11 +524,11 @@ export default function AdminPanel({ onBackToSite }: AdminPanelProps) {
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Live Telemetry
                 </span>
               </div>
-              <span className="text-[10px] text-slate-500 block">User: <strong className="text-slate-800">admin</strong> (Super Administrator)</span>
+              <span className="text-[10px] text-slate-500 block">User: <strong className="text-slate-800">{adminUser.username}</strong> ({adminUser.role})</span>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2">
             {/* Live Auto-Refresh Indicator */}
             <button
               onClick={() => setAutoRefresh(!autoRefresh)}
@@ -626,7 +627,7 @@ export default function AdminPanel({ onBackToSite }: AdminPanelProps) {
             }`}
           >
             <User className="w-3.5 h-3.5" />
-            <span>Client Inquiries & Pipeline ({inquiries.length})</span>
+            <span>Inquiries ({inquiries.length})</span>
           </button>
 
           <button
@@ -638,7 +639,7 @@ export default function AdminPanel({ onBackToSite }: AdminPanelProps) {
             }`}
           >
             <Globe className="w-3.5 h-3.5 text-emerald-500" />
-            <span>Real-Time Visitor IP & Activity ({visitorActivities.length})</span>
+            <span>Visitor activity ({visitorActivities.length})</span>
           </button>
 
           <button
@@ -650,7 +651,7 @@ export default function AdminPanel({ onBackToSite }: AdminPanelProps) {
             }`}
           >
             <Briefcase className="w-3.5 h-3.5" />
-            <span>Case Study Submissions ({caseStudies.length})</span>
+            <span>Case studies ({caseStudies.length})</span>
           </button>
 
           <button
@@ -662,7 +663,7 @@ export default function AdminPanel({ onBackToSite }: AdminPanelProps) {
             }`}
           >
             <Database className="w-3.5 h-3.5" />
-            <span>Audit Logs & Security ({auditLogs.length})</span>
+            <span>Audit logs ({auditLogs.length})</span>
           </button>
         </div>
 

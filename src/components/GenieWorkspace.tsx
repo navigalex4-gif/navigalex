@@ -3,7 +3,6 @@ import {
   ArrowRight,
   Check,
   ChevronLeft,
-  ChevronRight,
   Copy,
   RotateCcw,
   Send,
@@ -26,6 +25,7 @@ type ChatReply = {
   id: string;
   question: string;
   answer: string;
+  scope: ScopingBottleneck | null;
 };
 
 const MANDATE_OBJECTIVES = [
@@ -195,9 +195,7 @@ export default function GenieWorkspace({ onOpenAssessment, onNavigateTab }: Geni
     setChatBusy(true);
 
     const matched = matchBottleneckFromText(question);
-    if (!selectedBottleneckId && matched) {
-      setSelectedBottleneckId(matched.id);
-    }
+    const scope = matched ?? selectedBottleneck;
 
     try {
       const historyPayload = chatReplies.slice(-4).flatMap((item) => [
@@ -209,8 +207,8 @@ export default function GenieWorkspace({ onOpenAssessment, onNavigateTab }: Geni
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          message: selectedBottleneck
-            ? `[Context: ${selectedBottleneck.label}, Scale: ${scale}] ${question}`
+          message: scope
+            ? `[Context: ${scope.label}, Scale: ${scale}] ${question}`
             : question,
           history: historyPayload,
           visitorId: 'executive-scoping-engine',
@@ -229,7 +227,7 @@ export default function GenieWorkspace({ onOpenAssessment, onNavigateTab }: Geni
 
       setChatReplies((prev) => [
         ...prev,
-        { id: `reply-${Date.now()}`, question, answer: data.reply },
+        { id: `reply-${Date.now()}`, question, answer: data.reply, scope },
       ]);
     } catch (error) {
       if (requestVersion !== chatRequestVersion.current) return;
@@ -261,7 +259,7 @@ export default function GenieWorkspace({ onOpenAssessment, onNavigateTab }: Geni
                 Find the right starting point in under a minute
               </h2>
               <p className="mt-1.5 max-w-2xl text-sm text-slate-600">
-                Pick what needs attention, add a touch of context, and get a Tailored Diagnostic Summary with a complimentary 30-minute discovery call.
+                Choose a business issue to see a suggested scope. You can review it before requesting a call.
               </p>
             </div>
 
@@ -323,7 +321,7 @@ export default function GenieWorkspace({ onOpenAssessment, onNavigateTab }: Geni
               </div>
 
               <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
-                {SCOPING_BOTTLENECKS.map((item, idx) => (
+                {SCOPING_BOTTLENECKS.map((item) => (
                   <button
                     key={item.id}
                     type="button"
@@ -331,9 +329,6 @@ export default function GenieWorkspace({ onOpenAssessment, onNavigateTab }: Geni
                     className="group flex flex-col justify-between rounded-2xl border border-[#e3eaf9] bg-white p-5 text-left transition hover:border-[#1438f5] hover:bg-[#f7f9ff]"
                   >
                     <div>
-                      <span className="text-xs font-bold text-[#1438f5]">
-                        0{idx + 1}
-                      </span>
                       <h4 className="mt-2 text-base font-bold text-[#0b1536]">
                         {item.label}
                       </h4>
@@ -341,9 +336,7 @@ export default function GenieWorkspace({ onOpenAssessment, onNavigateTab }: Geni
                         {item.strapline}
                       </p>
                     </div>
-                    <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[#1438f5] group-hover:translate-x-0.5 transition">
-                      Choose this <ChevronRight className="h-3.5 w-3.5" />
-                    </span>
+
                   </button>
                 ))}
               </div>
@@ -409,13 +402,13 @@ export default function GenieWorkspace({ onOpenAssessment, onNavigateTab }: Geni
                           {item.answer}
                         </p>
                         <div className="mt-3 flex flex-wrap gap-2 pt-2 border-t border-slate-100">
-                          {selectedBottleneck && (
+                          {item.scope && (
                             <button
                               type="button"
-                              onClick={() => setStep('calibrate')}
+                              onClick={() => item.scope && selectBottleneck(item.scope)}
                               className="inline-flex items-center gap-1 rounded-full bg-[#1438f5] px-4 py-1.5 text-xs font-bold text-white hover:bg-[#0e2cd4]"
                             >
-                              Build summary for {selectedBottleneck.label} <ArrowRight className="h-3.5 w-3.5" />
+                              Build summary for {item.scope?.label} <ArrowRight className="h-3.5 w-3.5" />
                             </button>
                           )}
                           <button
@@ -548,7 +541,7 @@ export default function GenieWorkspace({ onOpenAssessment, onNavigateTab }: Geni
 
               <div className="flex flex-col gap-3 border-t border-[#e4eaf8] pt-5 sm:flex-row sm:items-center sm:justify-between">
                 <p className="text-xs text-slate-500">
-                  No paywall, no generic PDF — just a clear plan for your call.
+                  You can change these details after reviewing the summary.
                 </p>
                 <button
                   type="button"

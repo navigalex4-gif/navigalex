@@ -9,7 +9,6 @@ import {
 
 export interface ServicesPageProps {
   onInquiry: (deskTitle: string) => void;
-  onNavigateTab?: (tab: string) => void;
 }
 
 function readRecommendedService(): string | null {
@@ -27,7 +26,21 @@ function readCategoryFilter(): PillarId | 'all' {
   return 'all';
 }
 
-export default function ServicesPage({ onInquiry, onNavigateTab }: ServicesPageProps) {
+const RELATED_SERVICE: Record<string, string> = {
+  'risk-assurance': 'controls-fraud',
+  'controls-fraud': 'funding-readiness',
+  'financial-clarity': 'contract-collections',
+  'contract-collections': 'financial-clarity',
+  'funding-readiness': 'financial-clarity',
+  'back-office-ops': 'it-web-development',
+  'growth-governance': 'risk-assurance',
+  'strategy-sprint': 'project-delivery',
+  'project-delivery': 'strategy-sprint',
+  'digital-workflow-review': 'controls-fraud',
+  'it-web-development': 'back-office-ops',
+};
+
+export default function ServicesPage({ onInquiry }: ServicesPageProps) {
   const [query, setQuery] = useState('');
   const [recommendedId, setRecommendedId] = useState<string | null>(readRecommendedService);
   const [selectedPillar, setSelectedPillar] = useState<PillarId | 'all'>(() => {
@@ -42,6 +55,8 @@ export default function ServicesPage({ onInquiry, onNavigateTab }: ServicesPageP
     () => ADVISORY_MODULES.find((m) => m.id === recommendedId) ?? null,
     [recommendedId]
   );
+
+  const related = recommendedModule && ADVISORY_MODULES.find(item => item.id === RELATED_SERVICE[recommendedModule.id]);
 
   const visiblePillars = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -91,13 +106,13 @@ export default function ServicesPage({ onInquiry, onNavigateTab }: ServicesPageP
         </p>
         <h1 className="text-3xl font-extrabold tracking-tight text-[#0b1536] sm:text-5xl">
           {recommendedModule
-            ? 'Your matched starting scope'
-            : 'Four focused areas. One joined-up team.'}
+            ? recommendedModule.title
+            : 'What do you need help with?'}
         </h1>
         <p className="text-base leading-relaxed text-slate-600">
           {recommendedModule
             ? 'Review what this scope covers, how long it takes, and book a quick 30-minute call to agree details.'
-            : 'We lead with business results — tighter cash flow, dependable back-office ops, stronger controls, clear decisions, and IT & web systems built cleanly.'}
+            : 'Choose an area or search for a problem. Open a service to see the work, the timeline and related support.'}
         </p>
         
       </header>
@@ -110,10 +125,10 @@ export default function ServicesPage({ onInquiry, onNavigateTab }: ServicesPageP
         >
           <div className="border-b border-[#e4eaf8] bg-[#f6f8ff] p-6 sm:p-8">
             <p className="text-xs font-bold text-[#1438f5]">
-              Recommended Scope · {recommendedModule.pillarTitle}
+              Your matched starting scope · {recommendedModule.pillarTitle}
             </p>
             <h2 id="recommended-service-heading" className="mt-1 text-2xl font-extrabold text-[#0b1536] sm:text-3xl">
-              {recommendedModule.title}
+              Service overview
             </h2>
             <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-600">
               {recommendedModule.summary}
@@ -139,7 +154,7 @@ export default function ServicesPage({ onInquiry, onNavigateTab }: ServicesPageP
                 </ul>
               </div>
               <p className="text-xs text-slate-600">
-                <strong className="text-[#0b1536]">Underlying mechanisms:</strong>{' '}
+                <strong className="text-[#0b1536]">Mechanisms:</strong>{' '}
                 {recommendedModule.mechanisms.join(', ')}.
               </p>
             </div>
@@ -148,8 +163,10 @@ export default function ServicesPage({ onInquiry, onNavigateTab }: ServicesPageP
               <div className="rounded-2xl border border-[#e4eaf8] bg-[#f8faff] p-4 text-xs leading-relaxed text-slate-700">
                 
                 <p className="mt-2">
-                  <strong className="text-[#0b1536]">Joined-up benefit:</strong> {recommendedModule.crossPillarSynergy}
+                  <strong className="text-[#0b1536]">How this connects:</strong> {recommendedModule.crossPillarSynergy}
                 </p>
+                {related && <a href={`/services?service=${related.id}`} className="mt-2 block font-bold text-[#1438f5] underline">Related service: {related.title}</a>}
+                {recommendedModule.benchmarkRoute && <a href={`/benchmarks?tool=${recommendedModule.benchmarkRoute}`} className="mt-3 block font-bold text-[#1438f5] underline">Try the related readiness check</a>}
               </div>
               <details className="rounded-xl border border-[#e3eaf9] p-4 text-xs text-slate-600">
                 <summary className="cursor-pointer font-semibold text-[#0b1536]">
@@ -170,14 +187,14 @@ export default function ServicesPage({ onInquiry, onNavigateTab }: ServicesPageP
               onClick={showAll}
               className="inline-flex min-h-10 items-center justify-center rounded-full border border-[#d5dff5] bg-white px-4 py-2 text-xs font-semibold text-[#0b1536] hover:border-[#1438f5]"
             >
-              Browse all 4 pillars
+              Browse all services
             </button>
             <button
               type="button"
               onClick={() => onInquiry(`Briefing request — ${recommendedModule.title}`)}
               className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full bg-[#1438f5] px-6 py-2.5 text-xs font-bold text-white hover:bg-[#0e2cd4]"
             >
-              Book a 30-min discovery call <ArrowRight className="h-3.5 w-3.5" />
+              Discuss this scope <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </div>
         </section>
@@ -266,50 +283,11 @@ export default function ServicesPage({ onInquiry, onNavigateTab }: ServicesPageP
                     </h3>
                     <p className="text-xs leading-relaxed text-slate-600">{mod.tagline}</p>
 
-                    <ul className="space-y-1.5 pt-1">
-                      {mod.outcomes.slice(0, 2).map((o) => (
-                        <li key={o} className="flex items-start gap-2 text-xs text-slate-700">
-                          <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#1438f5]" />
-                          <span>{o}</span>
-                        </li>
-                      ))}
-                    </ul>
-
-                    <p className="text-[11px] text-slate-500">
-                      <strong className="text-slate-700">Mechanisms:</strong> {mod.mechanisms.join(' · ')}
-                    </p>
-
-                    <details className="rounded-xl border border-[#e4eaf8] bg-[#f9fbff] p-3 text-xs text-slate-600">
-                      <summary className="cursor-pointer font-semibold text-[#0b1536]">
-                        Scope, deliverables &amp; boundaries
-                      </summary>
-                      <div className="mt-2 space-y-1.5 leading-relaxed">
-                        <p><strong className="text-[#0b1536]">Deliverables:</strong> {mod.deliverables.join(' · ')}</p>
-                        <p><strong className="text-[#0b1536]">Inputs:</strong> {mod.clientInputs}</p>
-                        <p><strong className="text-[#0b1536]">Standards:</strong> {mod.regulatoryAlignment.join(', ')}</p>
-                        <p><strong className="text-[#0b1536]">Limits:</strong> {mod.exclusions}</p>
-                      </div>
-                    </details>
                   </div>
-
-                  <div className="mt-5 flex items-center justify-between gap-2 border-t border-[#eef2fb] pt-4">
-                    <button
-                      type="button"
-                      onClick={() => onInquiry(`Briefing request — ${mod.title}`)}
-                      className="inline-flex items-center gap-1 rounded-full bg-[#1438f5] px-4 py-2 text-xs font-bold text-white hover:bg-[#0e2cd4]"
-                    >
-                      Book briefing <ArrowRight className="h-3.5 w-3.5" />
-                    </button>
-                    {mod.benchmarkRoute && onNavigateTab && (
-                      <button
-                        type="button"
-                        onClick={() => onNavigateTab('benchmarks')}
-                        className="text-xs font-semibold text-[#1438f5] hover:underline"
-                      >
-                        Try self-check
-                      </button>
-                    )}
-                  </div>
+                  <a href={`/services?service=${mod.id}`} aria-label={`View scope for ${mod.title}`}
+                    className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-[#1438f5] hover:underline">
+                    View scope <ArrowRight className="h-4 w-4" />
+                  </a>
                 </article>
               ))}
             </div>

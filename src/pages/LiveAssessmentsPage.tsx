@@ -16,7 +16,11 @@ export default function LiveAssessmentsPage({
   visitorId,
   onOpenAssessment,
 }: LiveAssessmentsPageProps) {
-  const [activeTab, setActiveTab] = useState<DiagnosticTab>('benchmark');
+  const [activeTab, setActiveTab] = useState<DiagnosticTab>(() => {
+    const tool = new URLSearchParams(window.location.search).get('tool');
+    if (tool === 'dscr' || tool === 'contract' || tool === 'health') return tool;
+    return window.location.pathname === '/43b-h-check' ? 'contract' : 'benchmark';
+  });
 
   /* ── 1. Blind Benchmark ── */
   const [scores, setScores] = useState<Record<string, number>>({});
@@ -204,7 +208,7 @@ export default function LiveAssessmentsPage({
           See where you stand before booking a call
         </h1>
         <p className="text-base leading-relaxed text-slate-600">
-          Run a quick blind readiness score, test bank debt-service coverage, or screen a contract clause—no paywalls, no automated PDF sales.
+          Start with the general check, or choose a tool for a financing, contract or operating question.
         </p>
       </header>
 
@@ -227,7 +231,10 @@ export default function LiveAssessmentsPage({
             type="button"
             role="tab"
             aria-selected={activeTab === id}
-            onClick={() => setActiveTab(id)}
+            onClick={() => {
+              setActiveTab(id);
+              window.history.replaceState(null, '', id === 'benchmark' ? '/benchmarks' : `/benchmarks?tool=${id}`);
+            }}
             className={
               activeTab === id
                 ? 'min-h-10 rounded-full bg-[#1438f5] px-5 py-2 text-xs font-bold text-white'
@@ -295,7 +302,7 @@ export default function LiveAssessmentsPage({
           {benchmarkSummary && (
             <div className="flex flex-col gap-4 rounded-2xl border border-[#cfdafa] bg-[#f4f7ff] p-6 sm:flex-row sm:items-center sm:justify-between">
               <div className="space-y-1">
-                <p className="text-xs font-bold text-[#1438f5]">Your Benchmark Result</p>
+                <p className="text-xs font-bold text-[#1438f5]">{answeredCount === BLIND_BENCHMARK_DIMENSIONS.length ? "Your benchmark result" : "Preliminary result"}</p>
                 <h3 className="text-2xl font-extrabold text-[#0b1536]">
                   {benchmarkSummary.pct}% · {benchmarkSummary.posture}
                 </h3>
@@ -304,6 +311,7 @@ export default function LiveAssessmentsPage({
                   {benchmarkSummary.weakest.length > 0 && ` · Focus on ${benchmarkSummary.weakest.map((w) => w.title).join(' & ')}`}
                 </p>
               </div>
+              <a href={`/services?category=${benchmarkSummary.priorityPillar.id}`} className="inline-flex min-h-11 items-center text-sm font-bold text-[#1438f5] underline">Explore suggested services</a>
               <button
                 type="button"
                 onClick={bookBenchmarkBriefing}

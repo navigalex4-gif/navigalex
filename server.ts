@@ -863,11 +863,12 @@ Respond with ONLY a JSON object (no markdown fences, no extra commentary) in exa
       .join('\n');
 
     const serviceCatalog = [
-      'Pillar 1 — Stronger Controls & Operational Resilience (SOX, IFC, ESG, Statutory compliance): Business Risk & Assurance Review (Risk Management & Assurance Review) and Control Environment & Process Resilience (Controls & Fraud-Prevention Snapshot), using internal audit walkthroughs, risk scoring, and control checks behind the scenes. Usually 5–10 working days.',
-      'Pillar 2 — Capital Efficiency & Financial Clarity (IFRS, US GAAP, Statutory compliance): vCFO & Cash-Flow Transformation (Financial Clarity Check) for 13-week rolling cash visibility and cost optimisation; Managed Back-Office, Finance Ops & MIS Desk for daily bookkeeping, AP/AR, bank reconciliations, payroll support, and monthly MIS; Commercial Contracts & Collections Review (Contract & Collections Review); and Lender & Funding Readiness Check. Usually 5–7 working days or ongoing back-office desk.',
-      'Pillar 3 — Growth Strategy & Boardroom Decisions (ESG, IFRS, Rigorous governance): Leadership & Decision Governance Sprint (Growth & Governance Sprint) and Growth Options & M&A Readiness Sprint (Strategy & Market Growth Sprint). Usually 7–10 working days.',
-      'Pillar 4 — Project Delivery & Digital Governance (SOX / ITGC, Digital governance): PMO Baseline & Program Recovery Review (Project Delivery & Recovery Review), Digital Workflows & IT Governance Review (Digital Workflow & Systems Review), and IT Systems, Custom Web Dev & Client Portals (business websites, portals, dashboards, API links, and support). Advisory runs 5–7 working days; web builds run 2–6 weeks by milestone.',
-      'Working Together: vCFO cash plans, back-office MIS, ERM risk limits, PMO checkpoints, and IT/web workflows reinforce each other under one roof.'
+      'Track 1 — Bank Credit & CMA Readiness Sprint (₹24,999 fixed up to ₹10 Cr facility; ₹39,999 above ₹10 Cr; 7–10 working days): 3-way GSTR-1/3B vs ITR vs Bank tie-out, CMA Data (Forms I–VI / MPBF), DSCR sensitivity, and CGTMSE/bank renewal pack.',
+      'Track 2 — Cash Recovery, Contract Shield & TReDS Sprint (₹19,999 fixed; 7–10 working days): Commercial redlines on up to 3 customer POs/agreements, 90-day receivables escalation cadence, Section 43B(h)/37(2)(g) & Samadhaan evidence hygiene, and TReDS seller onboarding.',
+      'Track 3 — 13-Week Cash & Working-Capital Control Sprint (₹29,999 fixed; 10–14 working days; 50% credited to Month 1 retainer): Live 13-week rolling cash forecast, GSTR-2B ITC leakage check, MSME supplier 43B(h) exposure audit, customer margin map, and maker-checker limits.',
+      'Monthly Fractional Finance & Controls Desk (₹35,000/mo for ₹5–25 Cr Growth SMEs; ₹60,000/mo for ₹25–75 Cr Scale SMEs; capped at 10 active clients): Monthly MIS by the 10th, bi-weekly cash/collections calls, pre-sign contract checks, working alongside your existing CA.',
+      'Self-Serve Instant Packs (Free on-screen calculators; optional Cashfree PDFs): Delayed-Payment Follow-Up Pack (₹299 PDF), Loan & DSCR Readiness Snapshot (₹499 PDF), and MSME 43B(h)/37(2)(g) Ledger Checker (Free CSV; ₹499 PDF; ₹3,000/yr).',
+      'Anti-Scope Boundaries: Two-founder boutique delivery only. No statutory audits, tax filings, advocate notices/litigation, daily bookkeeping data entry, or custom software builds.'
     ].join('\n');
 
     const prompt = [
@@ -1061,6 +1062,105 @@ Respond with ONLY a JSON object (no markdown fences, no extra commentary) in exa
     return res.send(Buffer.from(pdf, 'utf8'));
   });
 
+  function runRuleBasedBusinessHealth(industry: string, revenue: string, summary: string) {
+    const lower = summary.toLowerCase();
+    const keyFindings: string[] = [];
+    const actionSteps: string[] = [];
+    const dataGaps: string[] = [];
+
+    if (/(receivable|overdue|late|delay|debtor|collection|43b|payment|stuck|dso)/.test(lower)) {
+      keyFindings.push('Receivables timing or buyer payment delays appear to be tying up working capital.');
+      actionSteps.push('Run the free Delayed-Payment Pack or 43B(h) Ledger Checker to rank overdue buyers by days late and statutory leverage.');
+      dataGaps.push('90-day receivables ageing export and top 5 buyer PO payment terms.');
+    }
+    if (/(loan|bank|cibil|dscr|cma|cc|od|limit|credit|renewal|emi|collateral|cgtmse)/.test(lower)) {
+      keyFindings.push('Bank facility renewal, credit sizing, or debt-service coverage is an active priority.');
+      actionSteps.push('Verify combined DSCR (>= 1.25x target) using the Bank & DSCR Check and reconcile 12-month GSTR-1/3B turnover against bank credits.');
+      dataGaps.push('Last 2 years ITR/audited P&L, 12-month GSTR-3B summary, and existing sanction letters.');
+    }
+    if (/(gst|itc|2b|tally|tax|audit|notice|mismatch|disallowance|udyam)/.test(lower)) {
+      keyFindings.push('GST/ITC reconciliation or Micro/Small vendor 43B(h) compliance exposure was flagged in your summary.');
+      actionSteps.push('Tag Udyam status on supplier ledgers and run a monthly GSTR-2B vs purchase-register tie-out before releasing vendor payouts.');
+      dataGaps.push('Tally/Excel supplier ledger CSV and latest GSTR-2B mismatch report.');
+    }
+    if (/(margin|profit|cost|cash|tight|short|salary|burn|overhead|loss|inventory|stock)/.test(lower)) {
+      keyFindings.push('Liquidity pressure or margin erosion was described between sales activity and bank cash.');
+      actionSteps.push('Build a 13-week rolling cash forecast and rank top customers/SKUs by net margin after factoring credit days.');
+      dataGaps.push('Last 6 months bank inflow/outflow summary and gross-margin split by top customers.');
+    }
+    if (!keyFindings.length) {
+      keyFindings.push(`Initial screening note logged for ${industry} (${revenue}) based strictly on your written summary.`);
+      actionSteps.push('Complete the 3-Minute SME Cash & Credit Scorecard to pinpoint whether Credit/CMA, Collections, or Cash Control needs priority.');
+      dataGaps.push('Monthly P&L, receivables ageing summary, and active bank facility schedule.');
+    }
+
+    return {
+      analysisMode: 'rule-based' as const,
+      executiveSummary: `Automated rule-based screening brief for ${industry} (${revenue}) built from the facts you entered. Pair these next steps with a 20-minute founder diagnostic call for customized numbers.`,
+      keyFindings: keyFindings.slice(0, 6),
+      actionSteps: actionSteps.slice(0, 6),
+      dataGaps: Array.from(new Set(dataGaps)).slice(0, 6),
+    };
+  }
+
+  function runRuleBasedContractScreen(documentText: string, fileName: string) {
+    const sample = documentText.slice(0, MAX_ANALYSIS_CHARS);
+    const clauses: string[] = [];
+    const recommendations: string[] = [];
+    let score = 20;
+
+    if (/(60\s*days|90\s*days|120\s*days|within\s+(60|75|90|120)\s+days|pay[\s-]+when[\s-]+paid|back[\s-]+to[\s-]+back)/i.test(sample)) {
+      score += 22;
+      clauses.push('Extended or conditional payment trigger detected (e.g., >45 days or pay-when-paid wording).');
+      recommendations.push('Cap credit terms at <=45 days from delivery/acceptance and remove third-party payment contingencies (aligns with MSMED Sec 15 / 43B(h)).');
+    } else if (/(payment|invoice|net\s*\d+|credit\s*period)/i.test(sample)) {
+      clauses.push('Payment clause present—verify exact trigger date (invoice receipt vs buyer sign-off) and dispute notice window.');
+      recommendations.push('Set deemed acceptance after 7–15 days from delivery unless defects are notified in writing.');
+    }
+    if (/(indemnif|hold harmless|unlimited liability|consequential|indirect\s+loss)/i.test(sample)) {
+      score += 20;
+      clauses.push('Indemnity or liability wording detected without a visible fee cap or consequential-loss carve-out.');
+      recommendations.push('Cap aggregate liability at 100% of fees paid under the PO/order and mutually exclude indirect or consequential losses.');
+    }
+    if (/(liquidated\s+damages|penalty|deduct|set[\s-]*off|withhold|forfeit)/i.test(sample)) {
+      score += 15;
+      clauses.push('Liquidated damages, set-off, or payment withholding wording detected.');
+      recommendations.push('Cap liquidated damages (typically 0.5%/week up to 5% total) and require prior written notice before any deduction.');
+    }
+    if (/(terminat|cancel|convenience)/i.test(sample)) {
+      score += 12;
+      clauses.push('Termination / cancellation language detected—check notice period and payment for work-in-progress.');
+      recommendations.push('Require payment for all delivered milestones, committed inventory, and notice-period work on termination for convenience.');
+    }
+    if (/(arbitration|jurisdiction|courts\s+at|governing\s+law)/i.test(sample)) {
+      score += 8;
+      clauses.push('Dispute venue / jurisdiction clause present—confirm court or arbitration seat is practical for your operating location.');
+      recommendations.push('Negotiate neutral or mutually accessible seat/venue and a 15-day senior-escalation window before formal arbitration.');
+    }
+    if (!clauses.length) {
+      clauses.push('No high-risk payment-delay, uncapped-indemnity, or penalty keywords matched in the pasted excerpt.');
+      recommendations.push('Confirm that full PO terms, acceptance timelines, and dispute clauses were pasted before signing.');
+    }
+
+    const riskScore = Math.min(92, score);
+    const riskLevel = riskScore >= 65 ? 'High Commercial Risk' : riskScore >= 40 ? 'Moderate Risk (Needs Redlines)' : 'Low–Moderate Commercial Risk';
+    const truncated = documentText.length > MAX_ANALYSIS_CHARS;
+    const truncationNote = truncated
+      ? `Note: only the first ${MAX_ANALYSIS_CHARS.toLocaleString('en-IN')} of ${documentText.length.toLocaleString('en-IN')} characters were screened. `
+      : '';
+
+    return {
+      fileName,
+      analysisMode: 'rule-based' as const,
+      riskScore: `${riskScore}/100`,
+      riskLevel,
+      truncated,
+      summary: `${truncationNote}Automated rule-based commercial clause screen (${clauses.length} topic${clauses.length === 1 ? '' : 's'} flagged from your pasted text). Have legal counsel review final wording before execution.`,
+      clauses: clauses.slice(0, 6),
+      recommendations: recommendations.slice(0, 6),
+    };
+  }
+
   // Diagnostics API Routes: Real Activity Hook
   app.post('/api/assessments/run', assessmentRateLimit, async (req, res) => {
     const { industry, revenue, serviceType, financialSummary, visitorId } = req.body || {};
@@ -1070,7 +1170,7 @@ Respond with ONLY a JSON object (no markdown fences, no extra commentary) in exa
       return res.status(400).json({ error: 'Enter the actual financial and operating facts you want assessed (at least 40 characters). No report is generated from preset assumptions.' });
     }
     recordVisitorActivity(req, visitorId || '', 'SCAN_HEALTH', '/live-tools', 'Ran Business Health Diagnostic from user-supplied business facts.');
-    const prompt = 'You are a senior business advisory analyst. Review ONLY the user-supplied facts below. Do not invent figures, ratios, benchmarks, legal claims, deadlines or outcomes. Do not assume facts from the selected industry or revenue range. Return a concise personalized summary, evidence-based findings, concrete next actions, and missing-data items.\n\n' +
+    const prompt = 'You are a senior Indian SME finance and commercial advisor. Review ONLY the user-supplied facts below. Do not invent figures, ratios, benchmarks, legal claims, deadlines or outcomes. Do not assume facts from the selected industry or revenue range. Return a concise personalized summary, evidence-based findings, concrete next actions, and missing-data items.\n\n' +
       'Industry: ' + industry + '\nRevenue range: ' + revenue + '\nService: ' + (serviceType || 'Business Health Assessment') + '\nUser-supplied facts:\n' + summary + '\n\n' +
       'Return ONLY JSON: {"summary":"2-3 sentence personalized summary","keyFindings":["finding 1"],"actionSteps":["action 1"],"dataGaps":["missing input"]}';
     const providers: Array<{ name: string; run: () => Promise<ProviderResponse | null> }> = [
@@ -1078,11 +1178,10 @@ Respond with ONLY a JSON object (no markdown fences, no extra commentary) in exa
       { name: 'gemini', run: () => analyzeWithGemini(prompt) },
       { name: 'vertex', run: () => analyzeWithVertex(prompt) }
     ];
-    let lastError = 'No configured AI provider.';
     for (const provider of providers) {
       try {
         const result = await provider.run();
-        if (!result || !result.text) { lastError = provider.name + ' is not configured.'; continue; }
+        if (!result || !result.text) continue;
         const cleaned = result.text.trim().replace(/^```(?:json)?/i, '').replace(/```$/i, '').trim();
         const parsed = JSON.parse(cleaned);
         if (typeof parsed.summary !== 'string' || !Array.isArray(parsed.keyFindings) || !Array.isArray(parsed.actionSteps) || !Array.isArray(parsed.dataGaps)) {
@@ -1091,15 +1190,27 @@ Respond with ONLY a JSON object (no markdown fences, no extra commentary) in exa
         return res.json({ success: true, assessment: {
           industry, revenue, serviceType: serviceType || 'Business Health Assessment', createdAt: new Date().toISOString(),
           report: {
+            analysisMode: 'ai',
             executiveSummary: parsed.summary.trim(),
             keyFindings: parsed.keyFindings.filter((v: unknown) => typeof v === 'string').slice(0, 6),
             actionSteps: parsed.actionSteps.filter((v: unknown) => typeof v === 'string').slice(0, 6),
             dataGaps: parsed.dataGaps.filter((v: unknown) => typeof v === 'string').slice(0, 6)
           }
         } });
-      } catch (err: any) { lastError = provider.name + ': ' + (err?.message || String(err)); }
+      } catch (err: any) {
+        console.warn(`[assessments/run] provider=${provider.name} failed:`, err?.message || err);
+      }
     }
-    return res.status(502).json({ error: 'The business assessment could not be generated from the supplied information.', detail: lastError });
+    return res.json({
+      success: true,
+      assessment: {
+        industry,
+        revenue,
+        serviceType: serviceType || 'Business Health Assessment',
+        createdAt: new Date().toISOString(),
+        report: runRuleBasedBusinessHealth(industry, revenue, summary)
+      }
+    });
   });
 
   app.post('/api/documents/analyze', documentRateLimit, async (req, res) => {
@@ -1129,21 +1240,16 @@ Respond with ONLY a JSON object (no markdown fences, no extra commentary) in exa
       { name: 'vertex', run: () => analyzeWithVertex(prompt) }
     ];
 
-    let lastError: string | null = null;
-
     for (const provider of providers) {
       try {
         const result = await provider.run();
-        if (!result) continue; // provider not configured, try next
+        if (!result) continue;
 
         const parsed = parseAnalysisJson(result.text);
         if (!parsed) {
-          lastError = `${provider.name}/${result.model} returned unparsable output`;
-          console.warn(`[documents/analyze] ${lastError}`);
+          console.warn(`[documents/analyze] ${provider.name}/${result.model} returned unparsable output`);
           continue;
         }
-
-        console.log(`[documents/analyze] provider=${provider.name} model=${result.model} used for "${effectiveFileName}"`);
 
         const riskScore = Math.max(0, Math.min(100, Math.round(parsed.riskScore)));
         const truncated = text.length > MAX_ANALYSIS_CHARS;
@@ -1154,6 +1260,7 @@ Respond with ONLY a JSON object (no markdown fences, no extra commentary) in exa
           success: true,
           analysis: {
             fileName: effectiveFileName,
+            analysisMode: 'ai',
             riskScore: `${riskScore}/100`,
             riskLevel: parsed.riskLevel,
             truncated,
@@ -1163,17 +1270,18 @@ Respond with ONLY a JSON object (no markdown fences, no extra commentary) in exa
           }
         });
       } catch (err: any) {
-        lastError = err?.message || String(err);
-        console.warn(`[documents/analyze] provider=${provider.name} failed: ${lastError}`);
+        console.warn(`[documents/analyze] provider=${provider.name} failed:`, err?.message || err);
       }
     }
 
-    console.error(`[documents/analyze] all providers failed for "${effectiveFileName}". last error: ${lastError}`);
-    return res.status(502).json({ error: 'All AI providers failed to analyze the document. Please try again later.' });
+    return res.json({
+      success: true,
+      analysis: runRuleBasedContractScreen(text, effectiveFileName)
+    });
   });
 
-  // Financial & CIBIL Health Scanner API: Real Activity Hook
-  app.post('/api/cibil-scan', financeRateLimit, (req, res) => {
+  // Financial & Bank DSCR Readiness Scanner API
+  const handleDscrScan = (req: express.Request, res: express.Response) => {
     const { turnover, monthlyEmi, ccLimit, overdueDebtors, annualOperatingProfit, visitorId } = req.body || {};
     const rawInputs = [turnover, monthlyEmi, ccLimit, overdueDebtors, annualOperatingProfit];
     if (rawInputs.some((value) => value === undefined || value === null || (typeof value === 'string' && !value.trim()))) {
@@ -1200,7 +1308,7 @@ Respond with ONLY a JSON object (no markdown fences, no extra commentary) in exa
     if (operatingProfit < annualEmiCr) observations.push('The operating-profit figure entered is below the annual EMI burden; this warrants closer lender review.');
     if (overdueShare > 0) observations.push('Overdue receivables entered are ' + overdueShare.toFixed(2) + '% of annual turnover.');
     if (ccShare > 0) observations.push('The current CC/OD limit entered is ' + ccShare.toFixed(2) + '% of annual turnover.');
-    res.json({ success: true, report: {
+    return res.json({ success: true, report: {
       calculatedDscr: dscr === null ? 'Not meaningful with zero EMI' : dscr.toFixed(2) + 'x (operating-profit proxy)',
       calculationDisclaimer: 'Indicative screening only. A formal DSCR requires verified cash flow available for debt service and all scheduled principal and interest obligations; have figures reviewed by a qualified finance professional.',
       annualOperatingProfit: operatingProfit.toFixed(2) + ' Cr',
@@ -1209,13 +1317,41 @@ Respond with ONLY a JSON object (no markdown fences, no extra commentary) in exa
       overdueReceivablesShareOfTurnover: overdueShare.toFixed(2) + '%',
       observations
     } });
-  });
+  };
+
+  app.post('/api/cibil-scan', financeRateLimit, handleDscrScan);
+  app.post('/api/dscr-scan', financeRateLimit, handleDscrScan);
+
+  const safeEnv = (name: string) => {
+    const val = process.env[name];
+    return typeof val === 'string' && val.trim() ? val.trim() : undefined;
+  };
 
   app.get('/api/health', (_req, res) => {
-    res.json({ success: true, service: 'navigalex-api', timestamp: new Date().toISOString(), integrations: { inquiryEmailConfigured: Boolean(process.env.RESEND_API_KEY && process.env.RESEND_FROM_EMAIL && process.env.INQUIRY_TO_EMAIL), aiProviderConfigured: Boolean(process.env.ANTHROPIC_API_KEY || process.env.GEMINI_API_KEY || process.env.GOOGLE_CLOUD_PROJECT), adminConfigured: Boolean(process.env.ADMIN_PASSWORD) }, persistence: { directoryConfigured: Boolean(process.env.NAVIGALEX_DATA_DIR), directory: process.env.NAVIGALEX_DATA_DIR ? 'configured' : 'default-local-path' } });
+    res.json({
+      success: true,
+      service: 'navigalex-api',
+      timestamp: new Date().toISOString(),
+      integrations: {
+        inquiryEmailConfigured: Boolean(process.env.RESEND_API_KEY && process.env.RESEND_FROM_EMAIL && process.env.INQUIRY_TO_EMAIL),
+        aiProviderConfigured: Boolean(process.env.ANTHROPIC_API_KEY || process.env.GEMINI_API_KEY || process.env.GOOGLE_CLOUD_PROJECT),
+        cashfreeConfigured: Boolean(process.env.CASHFREE_APP_ID && process.env.CASHFREE_SECRET_KEY),
+        adminConfigured: Boolean(process.env.ADMIN_PASSWORD)
+      },
+      publicContact: {
+        whatsappNumber: safeEnv('PUBLIC_WHATSAPP_NUMBER'),
+        contactEmail: safeEnv('PUBLIC_CONTACT_EMAIL'),
+        calendlyUrl: safeEnv('PUBLIC_CALENDLY_URL'),
+        founderFinanceName: safeEnv('FOUNDER_FINANCE_NAME'),
+        founderOpsName: safeEnv('FOUNDER_OPS_NAME'),
+        officeCity: safeEnv('PUBLIC_OFFICE_CITY')
+      },
+      persistence: {
+        directoryConfigured: Boolean(process.env.NAVIGALEX_DATA_DIR),
+        directory: process.env.NAVIGALEX_DATA_DIR ? 'configured' : 'default-local-path'
+      }
+    });
   });
-
-
 
   app.use(express.static('dist', {
     setHeaders: (res, filePath) => {
@@ -1228,13 +1364,30 @@ Respond with ONLY a JSON object (no markdown fences, no extra commentary) in exa
       }
     }
   }));
-app.use('/api', (_req, res) => res.status(404).json({ error: 'API endpoint not found.' }));
+  app.use('/api', (_req, res) => res.status(404).json({ error: 'API endpoint not found.' }));
 
-app.use((req, res, next) => {
+  const validSpaRoutes = new Set([
+    '/',
+    '/services',
+    '/pricing',
+    '/benchmarks',
+    '/live-tools',
+    '/instant-reports',
+    '/43b-h-check',
+    '/how-it-works',
+    '/about',
+    '/contact',
+    '/admin'
+  ]);
+
+  app.use((req, res, next) => {
     if (req.method !== 'GET' && req.method !== 'HEAD') return next();
-    const pathname = req.path || '';
-    if (pathname.startsWith('/assets/') || /\.(js|mjs|css|map|png|jpg|jpeg|gif|webp|svg|ico|woff2?|ttf|eot|webmanifest|pdf)$/.test(pathname)) {
+    const pathname = (req.path || '/').toLowerCase().replace(/\/+$/, '') || '/';
+    if (pathname.startsWith('/assets/') || /\.(js|mjs|css|map|png|jpg|jpeg|gif|webp|svg|ico|woff2?|ttf|eot|webmanifest|pdf|xml|txt)$/.test(pathname)) {
       return res.status(404).end();
+    }
+    if (!validSpaRoutes.has(pathname)) {
+      return res.status(404).sendFile(path.resolve('dist/index.html'));
     }
     return res.sendFile(path.resolve('dist/index.html'));
   });

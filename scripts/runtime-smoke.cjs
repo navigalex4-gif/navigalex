@@ -317,6 +317,38 @@ async function main() {
     const unknownApi = await request('/api/route-that-does-not-exist');
     assert(unknownApi.response.status === 404 && unknownApi.data.error, 'unknown API routes return JSON 404');
 
+    const contractScreen = await request('/api/documents/analyze', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        documentText: 'Payment shall be made within 90 days of buyer acceptance and vendor shall indemnify buyer for all indirect or consequential losses.',
+        fileName: 'buyer-po.txt',
+        visitorId: 'runtime-smoke-test'
+      })
+    });
+    assert(contractScreen.response.ok && contractScreen.data.success && contractScreen.data.analysis.analysisMode === 'rule-based', 'contract check falls back cleanly to rule-based screening when AI keys are absent');
+
+    const healthScreen = await request('/api/assessments/run', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        industry: 'Manufacturing & Engineering',
+        revenue: '₹5 Cr – ₹25 Cr',
+        financialSummary: 'Overdue receivables past 90 days and upcoming bank CC renewal in 6 weeks.',
+        visitorId: 'runtime-smoke-test'
+      })
+    });
+    assert(healthScreen.response.ok && healthScreen.data.success && healthScreen.data.assessment.report.analysisMode === 'rule-based', 'business health brief falls back cleanly to rule-based screening when AI keys are absent');
+
+    const robotsRes = await request('/robots.txt');
+    assert(robotsRes.response.ok && robotsRes.text.includes('Sitemap: https://navigalex.com/sitemap.xml'), 'robots.txt is served directly instead of SPA HTML');
+
+    const sitemapRes = await request('/sitemap.xml');
+    assert(sitemapRes.response.ok && sitemapRes.text.includes('<loc>https://navigalex.com/pricing</loc>'), 'sitemap.xml is served directly with /pricing');
+
+    const notFoundPage = await request('/nonexistent-route-check');
+    assert(notFoundPage.response.status === 404, 'unknown non-API paths return HTTP 404');
+
     const adminUnavailable = await request('/api/admin/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

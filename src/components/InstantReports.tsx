@@ -23,8 +23,8 @@ const num = (value: string) => (value.trim() === '' ? NaN : Number(value));
 const field = 'mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm font-normal text-slate-900';
 const label = 'block text-xs font-semibold text-slate-700';
 
-function PayBox({ product, price, ready, notReadyHint, buildBody }: {
-  product: Product; price: number; ready: boolean; notReadyHint: string; buildBody: () => Record<string, unknown>;
+function PayBox({ product, price, ready, notReadyHint, buildBody, cashfreeConfigured = true, onBookSprint }: {
+  product: Product; price: number; ready: boolean; notReadyHint: string; buildBody: () => Record<string, unknown>; cashfreeConfigured?: boolean; onBookSprint?: (concern: string) => void;
 }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -130,11 +130,20 @@ function PayBox({ product, price, ready, notReadyHint, buildBody }: {
           <button type="button" disabled={busy || !ready} onClick={() => void download()} className="inline-flex items-center gap-2 rounded-xl bg-blue-700 px-4 py-3 text-sm font-bold text-white hover:bg-blue-800 disabled:opacity-60"><Download className="h-4 w-4" />{busy ? 'Preparing…' : 'Download PDF'}</button>
           {!ready && <p className="text-xs text-amber-800">{notReadyHint}</p>}
         </div>
-      ) : (
+      ) : cashfreeConfigured ? (
         <div className="grid gap-3 sm:grid-cols-2">
           <label className={label}>Name<input className={field} value={name} onChange={e => setName(e.target.value)} placeholder="Your name" /></label>
           <label className={label}>Email<input type="email" className={field} value={email} onChange={e => setEmail(e.target.value)} placeholder="name@company.com" /></label>
           <button type="button" disabled={busy} onClick={() => void pay()} className="rounded-xl bg-blue-700 px-4 py-3 text-sm font-bold text-white hover:bg-blue-800 disabled:opacity-60 sm:col-span-2">{busy ? 'Opening payment…' : 'Pay ₹' + price + ' and get the PDF'}</button>
+        </div>
+      ) : (
+        <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-950 space-y-2">
+          <p><strong>Free calculation active above:</strong> Automated Cashfree PDF checkout is awaiting merchant activation. You can see all figures on screen right now, or ask our founders for the full sprint pack.</p>
+          {onBookSprint && (
+            <button type="button" onClick={() => onBookSprint(product === 'supplier-pack' ? 'Cash Recovery, Contract Shield & TReDS Sprint (₹19,999)' : 'Bank Credit & CMA Readiness Sprint (₹24,999)')} className="rounded-xl bg-[#1438f5] px-4 py-2 text-xs font-bold text-white hover:bg-[#0e2cd4]">
+              {product === 'supplier-pack' ? 'Book Cash Recovery Sprint (₹19,999)' : 'Book Bank Credit & CMA Sprint (₹24,999)'}
+            </button>
+          )}
         </div>
       )}
       {token && (
@@ -156,7 +165,7 @@ function PayBox({ product, price, ready, notReadyHint, buildBody }: {
   );
 }
 
-function SupplierPack() {
+function SupplierPack({ cashfreeConfigured = true, onBookSprint }: { cashfreeConfigured?: boolean; onBookSprint?: (concern: string) => void }) {
   const [bankRate, setBankRate] = useState('6');
   const [supplier, setSupplier] = useState('');
   const [buyer, setBuyer] = useState('');
@@ -211,13 +220,13 @@ function SupplierPack() {
         </div>
       )}
       <PayBox product="supplier-pack" price={299} ready={ready} notReadyHint="Fill in both business names, the bank rate and valid amounts and dates for every invoice."
-        buildBody={() => ({ supplier: supplier.trim(), buyer: buyer.trim(), bankRate: rate, invoices: parsed })} />
+        buildBody={() => ({ supplier: supplier.trim(), buyer: buyer.trim(), bankRate: rate, invoices: parsed })} cashfreeConfigured={cashfreeConfigured} onBookSprint={onBookSprint} />
       <p className="text-xs text-slate-500">A business follow-up draft and screening estimate, not an advocate's notice or legal advice. Whether the MSMED Act protects you depends on your registration and the facts.</p>
     </section>
   );
 }
 
-function LoanReadiness() {
+function LoanReadiness({ cashfreeConfigured = true, onBookSprint }: { cashfreeConfigured?: boolean; onBookSprint?: (concern: string) => void }) {
   const [v, setV] = useState({ business: '', turnoverLatest: '', turnoverPrevious: '', netProfit: '', depreciation: '', interestPaid: '', existingPrincipalRepayment: '', proposedAmount: '', proposedRate: '', proposedTenureYears: '', collateralValue: '' });
   const set = (k: keyof typeof v) => (e: React.ChangeEvent<HTMLInputElement>) => setV({ ...v, [k]: e.target.value });
   const input: LoanInput | null = useMemo(() => {
@@ -262,17 +271,17 @@ function LoanReadiness() {
         </div>
       )}
       <PayBox product="loan-readiness" price={499} ready={Boolean(input)} notReadyHint="Fill in turnover, net profit, the loan amount, rate and tenure with valid numbers."
-        buildBody={() => ({ business: v.business.trim(), ...input })} />
+        buildBody={() => ({ business: v.business.trim(), ...input })} cashfreeConfigured={cashfreeConfigured} onBookSprint={onBookSprint} />
       <p className="text-xs text-slate-500">Indicative screening only. Not a credit appraisal, CMA certification, lender approval or advice to borrow. Lenders use their own methods.</p>
     </section>
   );
 }
 
-export default function InstantReports({ onNavigateTab }: { onNavigateTab: (tab: string) => void }) {
+export default function InstantReports({ onNavigateTab, onOpenAssessment, cashfreeConfigured = true }: { onNavigateTab: (tab: string) => void; onOpenAssessment?: (concern: string) => void; cashfreeConfigured?: boolean }) {
   const cards = [
-    { title: 'MSME payment ledger check', price: '₹499', provide: 'A CSV of supplier invoices from Excel or Tally', get: 'Screening of late payments, possible year-end tax flags and interest estimates as a PDF', action: () => onNavigateTab('43b-h-check'), cta: 'Open the ledger check' },
-    { title: 'Delayed-payment follow-up pack', price: '₹299', provide: 'Up to 20 unpaid or late invoices', get: 'Calculation schedule, a ready follow-up letter, next steps and evidence checklist as a PDF', action: () => document.getElementById('supplier-pack')?.scrollIntoView({ behavior: 'smooth' }), cta: 'Start the pack' },
-    { title: 'Loan readiness snapshot', price: '₹499', provide: 'Last-year turnover, profit, existing loan payments and the loan you want', get: 'Repayment strength, instalment, key ratios, fix-before-you-apply list and document checklist as a PDF', action: () => document.getElementById('loan-readiness')?.scrollIntoView({ behavior: 'smooth' }), cta: 'Start the snapshot' }
+    { title: 'MSME payment ledger check', price: 'Free CSV · ₹499 PDF', provide: 'A CSV of supplier invoices from Excel or Tally', get: 'Screening of late payments, possible year-end tax flags and interest estimates as a PDF', action: () => { window.history.replaceState(null, '', '/benchmarks?tool=43bh'); onNavigateTab('43b-h-check'); }, cta: 'Open the ledger check' },
+    { title: 'Delayed-payment follow-up pack', price: '₹299 PDF', provide: 'Up to 20 unpaid or late invoices', get: 'Calculation schedule, a ready follow-up letter, next steps and evidence checklist as a PDF', action: () => document.getElementById('supplier-pack')?.scrollIntoView({ behavior: 'smooth' }), cta: 'Start the pack' },
+    { title: 'Loan readiness snapshot', price: '₹499 PDF', provide: 'Last-year turnover, profit, existing loan payments and the loan you want', get: 'Repayment strength, instalment, key ratios, fix-before-you-apply list and document checklist as a PDF', action: () => document.getElementById('loan-readiness')?.scrollIntoView({ behavior: 'smooth' }), cta: 'Start the snapshot' }
   ];
   return (
     <section className="mx-auto max-w-6xl space-y-8 px-4 py-12 sm:px-6">
@@ -296,8 +305,8 @@ export default function InstantReports({ onNavigateTab }: { onNavigateTab: (tab:
           </div>
         ))}
       </div>
-      <SupplierPack />
-      <LoanReadiness />
+      <SupplierPack cashfreeConfigured={cashfreeConfigured} onBookSprint={onOpenAssessment} />
+      <LoanReadiness cashfreeConfigured={cashfreeConfigured} onBookSprint={onOpenAssessment} />
       <div className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-xs leading-relaxed text-slate-600">
         <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />
         <p>These reports are automated screening aids, not legal, tax, audit or credit advice, and they are not certifications. Your figures are used only to build the PDF and are not stored; we keep your email and payment reference to confirm payment. Need a person to review your case? <button type="button" onClick={() => onNavigateTab('services')} className="font-bold text-blue-800 underline">See scoped reviews</button> or <button type="button" onClick={() => onNavigateTab('contact')} className="font-bold text-blue-800 underline">contact us</button>.</p>

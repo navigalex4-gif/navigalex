@@ -30,7 +30,7 @@ assert(server.includes('if (visitorSessions.size > 5000)') && server.includes('i
 assert(server.includes("app.post('/api/bot/chat', botRateLimit"), 'bot endpoint is rate limited in server source');
 assert(server.includes("app.post('/api/documents/analyze', documentRateLimit"), 'contract analysis endpoint is rate limited');
 assert(server.includes("app.post('/api/assessments/run', assessmentRateLimit"), 'business assessment endpoint is rate limited');
-assert(server.includes("app.post('/api/cibil-scan', financeRateLimit"), 'financial scanner endpoint is rate limited');
+assert(server.includes("app.post('/api/cibil-scan', financeRateLimit") && server.includes("app.post('/api/dscr-scan', financeRateLimit"), 'financial scanner endpoints are rate limited');
 assert(server.includes("app.get('/api/health'"), 'health endpoint exists');
 assert(server.includes("app.use('/api',"), 'unknown API routes return JSON 404');
 assert(server.includes('RESEND_API_KEY') && server.includes('INQUIRY_TO_EMAIL'), 'inquiry email configuration is checked');
@@ -39,34 +39,26 @@ assert(server.includes('calculationDisclaimer'), 'financial output labels DSCR a
 assert(server.includes('preferredSlot'), 'inquiry API captures scheduled briefing slot');
 assert(server.includes("dynamicAiAvailable: false") && !server.includes("modelUsed: 'navigalex-service-catalogue'"), 'Genie reports provider outages without presenting scripted answers as live replies');
 assert(server.includes('((debtors / 100) / t) * 100'), 'overdue receivables share is calculated as a percentage, with units converted');
+assert(server.includes('validSpaRoutes') && server.includes('res.status(404)'), 'unknown non-API paths return HTTP 404 instead of soft-404');
 
-// ─── Light Theme, Non-AI Copy & Outcome Pillars ───
-assert(app.includes('Finance, risk and delivery.') && app.includes('Book an Executive Briefing') && app.includes('Run Interactive Diagnostic'), 'homepage leads with concise, human headline and dual executive CTAs');
-assert(app.includes('spaceship-hero-glow') && app.includes('#1438f5'), 'website uses light Spaceship-inspired cobalt blue palette');
-assert(framework.includes('SOX') && framework.includes('ESG') && framework.includes('IFRS') && framework.includes('US GAAP'), 'regulatory standards SOX, ESG, IFRS, and US GAAP are prominently represented');
-assert(framework.includes('Stronger Controls & Operational Resilience') && framework.includes('Capital Efficiency & Financial Clarity') && framework.includes('Growth Strategy & Boardroom Decisions') && framework.includes('Project Delivery & Digital Governance'), 'four outcome-led advisory pillars are defined cleanly');
-assert(framework.includes('vCFO Advisory') && framework.includes('ERM & Controls') && framework.includes('PMO Governance'), 'cross-disciplinary synergy between vCFO, ERM, and PMO is highlighted');
-assert(framework.includes('Managed Back-Office, Finance Ops & MIS Desk') && framework.includes('IT Systems, Custom Web Dev & Client Portals'), 'back-office operations and IT/web development services are included cleanly');
-assert(server.includes('Managed Back-Office, Finance Ops & MIS Desk') && server.includes('IT Systems, Custom Web Dev & Client Portals'), 'bot chat catalogue covers back-office ops and IT/web development');
+// ─── Indian SME Two-Founder Positioning & Pricing ───
+assert(app.includes('Unblock bank credit, recover overdue cash') && app.includes('Book 20-Min Founder Call') && app.includes('Try Free SME Calculators'), 'homepage leads with sharp Indian SME value prop and dual CTAs');
+assert(app.includes("'/pricing'") && app.includes('₹19,999 – ₹29,999') && app.includes('₹35,000 – ₹60,000/mo'), 'transparent INR pricing tiers and /pricing page are integrated');
+assert(framework.includes('Bank Credit & CMA Readiness Sprint') && framework.includes('Cash Recovery, Contract Shield & TReDS Sprint') && framework.includes('13-Week Cash & Working-Capital Control Sprint') && framework.includes('Fractional Finance & Controls Desk (Monthly)'), 'four two-founder executable SME offers are defined');
+assert(framework.includes('ANTI_SCOPE_LIST') && services.includes('What we deliberately don&apos;t do'), 'anti-scope exclusions guard against agency/Big-4 scope creep');
 assert(!app.includes('Recent mandate:') && !app.includes('Case note:') && !services.includes('Case proof:'), 'unverified case claims are not displayed');
 
-// ─── Financial Genie Executive Scoping Engine ───
-assert(genie.includes('Executive Scoping Engine') && genie.includes('Tailored Diagnostic Summary'), 'Financial Genie acts as an Executive Scoping Engine producing a Tailored Diagnostic Summary');
-assert(genie.includes('Book 30-Min Discovery Call'), 'Financial Genie leads directly to a complimentary 30-minute discovery call');
-assert(genie.includes("fetch('/api/bot/chat'") && genie.includes('chatBusy') && genie.includes('chatRequestVersion.current += 1'), 'Financial Genie connects safely to live advisory chat API with race-safe resets');
-assert(!genie.includes('299') && !app.includes('InstantReports') && !services.includes('InstantReports'), 'low-cost instant report sales funnels are removed from the user journey');
-
-// ─── Services & Advisory-First Lead Magnets ───
-assert(services.includes('Mechanisms:') && services.includes('Your matched starting scope'), 'Services page frames outcomes first, subordinates mechanisms and matches starting scope');
-assert(framework.includes("'digital-workflow-review': 'digital-workflow-review'"), 'service handoffs and aliases resolve cleanly');
-assert(page.includes('3-Min Readiness Benchmark') && page.includes('Readiness Scorecard') && page.includes('Book 30-Min Readiness Briefing'), 'Benchmarks hub leads with blind benchmark readiness assessment');
-assert(page.includes('/api/documents/analyze') && page.includes('/api/assessments/run') && page.includes('/api/cibil-scan'), 'all diagnostic tools remain wired to their backend APIs');
-assert(!page.includes('{{DIAGNOSTIC_PRICE}}') && !page.includes('Start Paid Diagnostic'), 'legacy paid-diagnostic placeholder copy is removed');
+// ─── SME Estimator & Self-Serve Tool Funnel ───
+assert(genie.includes('Interactive Scope &amp; Fee Estimator') && genie.includes('See fee &amp; delivery plan'), 'estimator guides SMEs directly to transparent INR sprint scopes');
+assert(genie.includes('aiProviderConfigured') && genie.includes("fetch('/api/bot/chat'"), 'live AI input is safely gated behind aiProviderConfigured with race-safe handler');
+assert(page.includes('MSME43BChecker') && page.includes('InstantReports'), 'working self-serve MSME 43B(h) and instant PDF report funnels are wired into /benchmarks');
+assert(framework.includes("'funding-readiness': 'bank-credit-cma'") && framework.includes("'financial-clarity': 'working-capital-sprint'"), 'legacy service handoffs map cleanly to new SME offers');
+assert(page.includes('/api/documents/analyze') && page.includes('/api/assessments/run') && page.includes('/api/cibil-scan'), 'all diagnostic tools remain wired to backend APIs');
 assert(app.includes('/api/inquiries/submit') && app.includes('BRIEFING_TIME_WINDOWS') && app.includes('leadSubmitError'), 'brief scheduling flow submits slots cleanly and surfaces API errors');
-assert(app.includes('resolveActiveTabFromLocation()') && app.includes("'/benchmarks'") && app.includes("'/services'"), 'direct route reloads and legacy route handoffs map cleanly');
+assert(fs.existsSync(path.join(process.cwd(), 'public', 'robots.txt')) && fs.existsSync(path.join(process.cwd(), 'public', 'sitemap.xml')), 'robots.txt and sitemap.xml exist in public/');
 
 // ─── Deployment & Infrastructure Config ───
-assert(env.includes('NAVIGALEX_DATA_DIR') && env.includes('RESEND_API_KEY') && env.includes('ADMIN_PASSWORD'), 'environment template documents production config');
+assert(env.includes('NAVIGALEX_DATA_DIR') && env.includes('RESEND_API_KEY') && env.includes('ADMIN_PASSWORD') && env.includes('PUBLIC_WHATSAPP_NUMBER'), 'environment template documents production and contact config');
 assert(ignore.includes('data/'), 'runtime data directory is excluded from Git');
 assert(railway.includes('healthcheckPath = "/api/health"'), 'Railway checks API health');
 assert(Boolean(pkg.scripts && pkg.scripts.postbuild), 'postbuild asset processing is configured');

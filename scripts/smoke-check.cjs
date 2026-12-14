@@ -30,7 +30,7 @@ assert(server.includes('if (visitorSessions.size > 5000)') && server.includes('i
 assert(server.includes("app.post('/api/bot/chat', botRateLimit"), 'bot endpoint is rate limited in server source');
 assert(server.includes("app.post('/api/documents/analyze', documentRateLimit"), 'contract analysis endpoint is rate limited');
 assert(server.includes("app.post('/api/assessments/run', assessmentRateLimit"), 'business assessment endpoint is rate limited');
-assert(server.includes("app.post('/api/cibil-scan', financeRateLimit"), 'financial scanner endpoint is rate limited');
+assert(server.includes("app.post(['/api/debt-service-check', '/api/cibil-scan'], financeRateLimit"), 'debt-service check endpoint is rate limited and keeps the legacy alias');
 assert(server.includes("app.get('/api/health'"), 'health endpoint exists');
 assert(server.includes("app.use('/api',"), 'unknown API routes return JSON 404');
 assert(server.includes('RESEND_API_KEY') && server.includes('INQUIRY_TO_EMAIL'), 'inquiry email configuration is checked');
@@ -41,7 +41,7 @@ assert(server.includes("dynamicAiAvailable: false") && !server.includes("modelUs
 assert(server.includes('((debtors / 100) / t) * 100'), 'overdue receivables share is calculated as a percentage, with units converted');
 
 // ─── Light Theme, Non-AI Copy & Outcome Pillars ───
-assert(app.includes('Finance, risk and delivery.') && app.includes('Book an Executive Briefing') && app.includes('Run Interactive Diagnostic'), 'homepage leads with concise, human headline and dual executive CTAs');
+assert(app.includes('Get paid on time.') && app.includes('Check your 43B(h) exposure') && app.includes('See instant reports'), 'homepage leads with the SME problem and the two tool CTAs');
 assert(app.includes('spaceship-hero-glow') && app.includes('#1438f5'), 'website uses light Spaceship-inspired cobalt blue palette');
 assert(framework.includes('SOX') && framework.includes('ESG') && framework.includes('IFRS') && framework.includes('US GAAP'), 'regulatory standards SOX, ESG, IFRS, and US GAAP are prominently represented');
 assert(framework.includes('Stronger Controls & Operational Resilience') && framework.includes('Capital Efficiency & Financial Clarity') && framework.includes('Growth Strategy & Boardroom Decisions') && framework.includes('Project Delivery & Digital Governance'), 'four outcome-led advisory pillars are defined cleanly');
@@ -54,13 +54,14 @@ assert(!app.includes('Recent mandate:') && !app.includes('Case note:') && !servi
 assert(genie.includes('Executive Scoping Engine') && genie.includes('Tailored Diagnostic Summary'), 'Financial Genie acts as an Executive Scoping Engine producing a Tailored Diagnostic Summary');
 assert(genie.includes('Book 30-Min Discovery Call'), 'Financial Genie leads directly to a complimentary 30-minute discovery call');
 assert(genie.includes("fetch('/api/bot/chat'") && genie.includes('chatBusy') && genie.includes('chatRequestVersion.current += 1'), 'Financial Genie connects safely to live advisory chat API with race-safe resets');
-assert(!genie.includes('299') && !app.includes('InstantReports') && !services.includes('InstantReports'), 'low-cost instant report sales funnels are removed from the user journey');
+assert(app.includes("import('./components/InstantReports')") && app.includes("import('./components/MSME43BChecker')") && app.includes("pathname.startsWith('/43b-h-check')") && app.includes("pathname.startsWith('/instant-reports')"), 'paid SME tools are reachable at /43b-h-check and /instant-reports');
+assert(!app.includes('SYNERGY_PATHWAYS') && !app.includes('US GAAP') && !app.includes('SOX'), 'homepage and info pages no longer lead with SOX, US GAAP or the synergy explorer');
 
 // ─── Services & Advisory-First Lead Magnets ───
 assert(services.includes('Mechanisms:') && services.includes('Your matched starting scope'), 'Services page frames outcomes first, subordinates mechanisms and matches starting scope');
 assert(framework.includes("'digital-workflow-review': 'digital-workflow-review'"), 'service handoffs and aliases resolve cleanly');
 assert(page.includes('3-Min Readiness Benchmark') && page.includes('Readiness Scorecard') && page.includes('Book 30-Min Readiness Briefing'), 'Benchmarks hub leads with blind benchmark readiness assessment');
-assert(page.includes('/api/documents/analyze') && page.includes('/api/assessments/run') && page.includes('/api/cibil-scan'), 'all diagnostic tools remain wired to their backend APIs');
+assert(page.includes('/api/documents/analyze') && page.includes('/api/assessments/run') && page.includes('/api/debt-service-check'), 'all diagnostic tools remain wired to their backend APIs');
 assert(!page.includes('{{DIAGNOSTIC_PRICE}}') && !page.includes('Start Paid Diagnostic'), 'legacy paid-diagnostic placeholder copy is removed');
 assert(app.includes('/api/inquiries/submit') && app.includes('BRIEFING_TIME_WINDOWS') && app.includes('leadSubmitError'), 'brief scheduling flow submits slots cleanly and surfaces API errors');
 assert(app.includes('resolveActiveTabFromLocation()') && app.includes("'/benchmarks'") && app.includes("'/services'"), 'direct route reloads and legacy route handoffs map cleanly');

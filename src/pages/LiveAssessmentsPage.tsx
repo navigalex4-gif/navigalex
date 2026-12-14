@@ -81,7 +81,7 @@ export default function LiveAssessmentsPage({
     setCibilInputError('');
     setIsScanningCibil(true);
     try {
-      const res = await fetch('/api/cibil-scan', {
+      const res = await fetch('/api/debt-service-check', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...cibilForm, visitorId }),

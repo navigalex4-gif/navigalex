@@ -1173,7 +1173,7 @@ Respond with ONLY a JSON object (no markdown fences, no extra commentary) in exa
   });
 
   // Financial & CIBIL Health Scanner API: Real Activity Hook
-  app.post('/api/cibil-scan', financeRateLimit, (req, res) => {
+  app.post(['/api/debt-service-check', '/api/cibil-scan'], financeRateLimit, (req, res) => {
     const { turnover, monthlyEmi, ccLimit, overdueDebtors, annualOperatingProfit, visitorId } = req.body || {};
     const rawInputs = [turnover, monthlyEmi, ccLimit, overdueDebtors, annualOperatingProfit];
     if (rawInputs.some((value) => value === undefined || value === null || (typeof value === 'string' && !value.trim()))) {

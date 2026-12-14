@@ -1,7 +1,8 @@
 {
   "name": "Navigalex",
-  "description": "Navigalex Advisory: We protect Indian business owners from hidden financial, legal, and bank-loan risks. Real senior advisors powered by smart AI tools.",
+  "description": "Navigalex helps Indian business owners collect what they are owed, pay suppliers without 43B(h) surprises and prepare for lenders. Fixed-price reports, founder-reviewed.",
   "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }
-

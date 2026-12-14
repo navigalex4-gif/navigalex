@@ -2,7 +2,6 @@ import React, { useEffect, useMemo, useState, lazy, Suspense } from 'react';
 import {
   ArrowRight,
   Check,
-  ChevronRight,
   Lock,
   Menu,
   MessageCircle,
@@ -11,22 +10,21 @@ import {
   X,
 } from 'lucide-react';
 import ModalCloseButton from './components/ModalCloseButton';
-import {
-  ADVISORY_PILLARS,
-  BRIEFING_TIME_WINDOWS,
-  getNextBusinessDays,
-  SYNERGY_PATHWAYS,
-} from './lib/advisoryFramework';
+import { BRIEFING_TIME_WINDOWS, getNextBusinessDays } from './lib/advisoryFramework';
 
 const GenieWorkspace = lazy(() => import('./components/GenieWorkspace'));
 const AdminPanel = lazy(() => import('./components/AdminPanel'));
 const ServicesPage = lazy(() => import('./pages/ServicesPage'));
 const LiveAssessmentsPage = lazy(() => import('./pages/LiveAssessmentsPage'));
+const MSME43BChecker = lazy(() => import('./components/MSME43BChecker'));
+const InstantReports = lazy(() => import('./components/InstantReports'));
 
 type AppTab =
   | 'home'
   | 'services'
   | 'benchmarks'
+  | 'msme-check'
+  | 'instant-reports'
   | 'how-it-works'
   | 'about'
   | 'contact'
@@ -48,14 +46,12 @@ function resolveActiveTabFromLocation(): AppTab {
     pathname === '/benchmarks' ||
     pathname.startsWith('/benchmarks') ||
     pathname === '/live-tools' ||
-    pathname.startsWith('/live-tools') ||
-    pathname === '/instant-reports' ||
-    pathname.startsWith('/instant-reports') ||
-    pathname === '/43b-h-check' ||
-    pathname.startsWith('/43b-h-check')
+    pathname.startsWith('/live-tools')
   ) {
     return 'benchmarks';
   }
+  if (pathname === '/43b-h-check' || pathname.startsWith('/43b-h-check')) return 'msme-check';
+  if (pathname === '/instant-reports' || pathname.startsWith('/instant-reports')) return 'instant-reports';
   if (pathname === '/services' || pathname.startsWith('/services') || search.has('persona')) {
     return 'services';
   }
@@ -68,6 +64,8 @@ function resolveActiveTabFromLocation(): AppTab {
 const NAV_ITEMS: Array<[AppTab, string]> = [
   ['home', 'Home'],
   ['services', 'Services'],
+  ['msme-check', '43B(h) Check'],
+  ['instant-reports', 'Instant Reports'],
   ['benchmarks', 'Readiness Check'],
   ['how-it-works', 'How We Work'],
   ['about', 'About'],
@@ -77,7 +75,6 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<AppTab>(resolveActiveTabFromLocation);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
-  const [activeSynergyId, setActiveSynergyId] = useState<string>(SYNERGY_PATHWAYS[0].id);
 
   const [visitorId] = useState(() => {
     if (typeof window === 'undefined') return 'v_client';
@@ -104,7 +101,7 @@ export default function App() {
 
   useEffect(() => {
     const pageLabel = NAV_ITEMS.find(([tab]) => tab === activeTab)?.[1] ?? (activeTab === 'admin' ? 'Admin' : 'Request a scoping call');
-    document.title = activeTab === 'home' ? 'Navigalex | Corporate Advisory, Risk & Financial Clarity' : pageLabel + ' | Navigalex';
+    document.title = activeTab === 'home' ? 'Navigalex | Cash & compliance help for Indian businesses' : pageLabel + ' | Navigalex';
     const scrollToTop = () => {
       window.scrollTo(0, 0);
       document.documentElement.scrollTop = 0;
@@ -195,13 +192,17 @@ export default function App() {
 
   const navigateToTab = (tab: string) => {
     const resolved: AppTab =
-      tab === 'live-tools' || tab === 'instant-reports' || tab === '43b-h-check'
+      tab === 'live-tools'
         ? 'benchmarks'
-        : (tab as AppTab);
+        : tab === '43b-h-check'
+          ? 'msme-check'
+          : (tab as AppTab);
     const paths: Record<AppTab, string> = {
       home: '/',
       services: '/services',
       benchmarks: '/benchmarks',
+      'msme-check': '/43b-h-check',
+      'instant-reports': '/instant-reports',
       'how-it-works': '/how-it-works',
       about: '/about',
       contact: '/contact',
@@ -283,11 +284,6 @@ export default function App() {
     }
   };
 
-  const activeSynergy = useMemo(
-    () => SYNERGY_PATHWAYS.find((s) => s.id === activeSynergyId) ?? SYNERGY_PATHWAYS[0],
-    [activeSynergyId]
-  );
-
   if (activeTab === 'admin') {
     return (
       <Suspense
@@ -335,7 +331,7 @@ export default function App() {
                 NAVIGALEX
               </span>
               <span className="mt-0.5 block text-[10px] font-semibold uppercase tracking-[0.16em] text-[#1438f5]">
-                Corporate Advisory
+                Cash &amp; Compliance
               </span>
             </span>
           </button>
@@ -361,11 +357,11 @@ export default function App() {
           <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
-              onClick={() => openAssessmentForm('Complimentary 30-minute Executive Briefing')}
+              onClick={() => openAssessmentForm('Short scoping call with a founder')}
               className="inline-flex min-h-10 items-center justify-center rounded-full bg-[#1438f5] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#0e2cd4] sm:px-5 sm:text-sm cursor-pointer whitespace-nowrap"
             >
               <span className="sm:hidden">Book call</span>
-              <span className="hidden sm:inline">Book a briefing</span>
+              <span className="hidden sm:inline">Talk to a founder</span>
             </button>
 
             <button
@@ -420,134 +416,141 @@ export default function App() {
         {/* ══════════════ HOME PAGE (LIGHT & UNCLUTTERED) ══════════════ */}
         {activeTab === 'home' && (
           <>
-            {/* 1. LIGHT SPACESHIP-INSPIRED HERO */}
+            {/* 1. HERO */}
             <section className="spaceship-hero-glow border-b border-[#e8eefb] px-4 py-16 sm:px-6 sm:py-24">
               <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:items-center">
                 <div>
                   <p className="text-xs font-bold tracking-wide text-[#1438f5]">
-                    Corporate Advisory &amp; Governance
+                    Cash &amp; compliance help for Indian businesses up to ₹100 Cr
                   </p>
                   <h1 className="mt-4 text-4xl font-extrabold tracking-tight text-[#0b1536] sm:text-6xl leading-[1.06]">
-                    Finance, risk and delivery.{' '}
-                    <span className="text-[#1438f5]">Moving as one.</span>
+                    Get paid on time. Pass the bank&apos;s review.{' '}
+                    <span className="text-[#1438f5]">Stay clear of 43B(h).</span>
                   </h1>
                   <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">
-                    Navigalex works beside founders, CFOs, and boards—bringing together financial clarity, strong controls, dependable back-office operations, and IT &amp; web delivery under one roof.
+                    Fixed-price checks and reports for Indian business owners. See the key numbers free, pay only if you want the PDF, and ask a founder to review it with you.
                   </p>
 
                   <div className="mt-8 flex flex-wrap gap-3">
                     <button
                       type="button"
-                      onClick={() =>
-                        openAssessmentForm(
-                          'Executive Briefing — Complimentary 30-minute discovery call requested'
-                        )
-                      }
+                      onClick={() => navigateToTab('msme-check')}
                       className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#1438f5] px-7 py-3 text-sm font-bold text-white transition hover:bg-[#0e2cd4] cursor-pointer"
                     >
-                      Book an Executive Briefing <ArrowRight className="h-4 w-4" />
+                      Check your 43B(h) exposure <ArrowRight className="h-4 w-4" />
                     </button>
                     <button
                       type="button"
-                      onClick={() =>
-                        document
-                          .getElementById('executive-diagnostic')
-                          ?.scrollIntoView({ behavior: 'smooth' })
-                      }
+                      onClick={() => navigateToTab('instant-reports')}
                       className="inline-flex min-h-12 items-center justify-center rounded-full border border-[#cfdafa] bg-white px-7 py-3 text-sm font-semibold text-[#0b1536] transition hover:border-[#1438f5] hover:text-[#1438f5] cursor-pointer"
                     >
-                      Run Interactive Diagnostic
+                      See instant reports
                     </button>
                   </div>
-
-                  
                 </div>
 
-                {/* Clean Light Proof Card */}
                 <div className="rounded-3xl border border-[#dce4f8] bg-white p-6 sm:p-7 space-y-5 shadow-[0_18px_45px_-28px_rgba(20,56,245,0.22)]">
                   <div>
-                    <p className="text-xs font-bold text-[#1438f5]">How we step in</p>
+                    <p className="text-xs font-bold text-[#1438f5]">Ready today</p>
                     <h2 className="mt-1 text-lg font-extrabold text-[#0b1536]">
-                      One joined-up leadership extension
+                      Three fixed-price reports
                     </h2>
                   </div>
-
                   <div className="space-y-3 border-y border-[#eef2fb] py-4 text-sm">
-                    <div>
-                      <p className="font-bold text-[#0b1536]">vCFO, Cash &amp; Back-Office Ops</p>
-                      <p className="text-xs text-slate-600">Liquidity planning, bookkeeping &amp; management reporting</p>
+                    <div className="flex items-baseline justify-between gap-3">
+                      <div>
+                        <p className="font-bold text-[#0b1536]">MSME payment ledger check</p>
+                        <p className="text-xs text-slate-600">Late supplier payments, interest and year-end flags</p>
+                      </div>
+                      <span className="font-extrabold text-[#1438f5]">₹499</span>
                     </div>
-                    <div>
-                      <p className="font-bold text-[#0b1536]">ERM &amp; Stronger Controls</p>
-                      <p className="text-xs text-slate-600">Process resilience, internal audit and control readiness</p>
+                    <div className="flex items-baseline justify-between gap-3">
+                      <div>
+                        <p className="font-bold text-[#0b1536]">Delayed-payment follow-up pack</p>
+                        <p className="text-xs text-slate-600">Up to 20 overdue invoices with a ready letter</p>
+                      </div>
+                      <span className="font-extrabold text-[#1438f5]">₹299</span>
                     </div>
-                    <div>
-                      <p className="font-bold text-[#0b1536]">PMO, IT &amp; Web Delivery</p>
-                      <p className="text-xs text-slate-600">Project recovery, ITGC hygiene, business websites &amp; client portals</p>
+                    <div className="flex items-baseline justify-between gap-3">
+                      <div>
+                        <p className="font-bold text-[#0b1536]">Loan readiness snapshot</p>
+                        <p className="text-xs text-slate-600">Repayment strength and the documents lenders ask for</p>
+                      </div>
+                      <span className="font-extrabold text-[#1438f5]">₹499</span>
                     </div>
                   </div>
-
-                  
+                  <p className="text-xs text-slate-500">Screening aids, not tax, legal, audit or credit advice.</p>
                 </div>
               </div>
             </section>
 
-            {/* 3. FOUR OUTCOME PILLARS (LIGHT & AIRY) */}
+            {/* 2. THREE PROBLEMS WE SOLVE */}
             <section className="bg-white py-16 sm:py-20 px-4 sm:px-6">
               <div className="mx-auto max-w-6xl space-y-10">
-                <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-                  <div className="max-w-xl">
-                    <p className="text-xs font-bold text-[#1438f5]">Where we help</p>
-                    <h2 className="mt-1 text-3xl font-extrabold tracking-tight text-[#0b1536]">
-                      Where does your business need help?
-                    </h2>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => navigateToTab('services')}
-                    className="inline-flex items-center gap-1.5 self-start text-sm font-semibold text-[#1438f5] hover:underline md:self-auto"
-                  >
-                    Browse all services <ArrowRight className="h-4 w-4" />
-                  </button>
+                <div className="max-w-xl">
+                  <p className="text-xs font-bold text-[#1438f5]">Where we help</p>
+                  <h2 className="mt-1 text-3xl font-extrabold tracking-tight text-[#0b1536]">
+                    Which problem is costing you money?
+                  </h2>
                 </div>
 
-                <div className="grid gap-5 md:grid-cols-2">
-                  {ADVISORY_PILLARS.map((pillar) => (
+                <div className="grid gap-5 md:grid-cols-3">
+                  {[
+                    {
+                      badge: 'Suppliers',
+                      title: 'Pay small suppliers on time',
+                      desc: 'Screen supplier invoices against the 45-day rule. See interest owed and which dues may lose their tax deduction at year-end.',
+                      cta: 'Run the 43B(h) check',
+                      tab: 'msme-check',
+                    },
+                    {
+                      badge: 'Customers',
+                      title: 'Chase what customers owe you',
+                      desc: 'Interest calculation, a ready follow-up letter and an evidence checklist for up to 20 overdue invoices.',
+                      cta: 'Get the follow-up pack',
+                      tab: 'instant-reports',
+                    },
+                    {
+                      badge: 'Lenders',
+                      title: 'Get your loan file ready',
+                      desc: 'Debt-service strength, red flags to fix first and the document checklist lenders usually ask for.',
+                      cta: 'Get the loan snapshot',
+                      tab: 'instant-reports',
+                    },
+                  ].map((card) => (
                     <article
-                      key={pillar.id}
+                      key={card.title}
                       className="navigalex-card flex flex-col justify-between rounded-2xl p-6"
                     >
                       <div className="space-y-3">
-                        <div className="flex items-center justify-between text-xs">
-                          <span className="font-bold text-[#1438f5]">
-                            {pillar.badge}
-                          </span>
-                        </div>
-                        <h3 className="text-xl font-extrabold text-[#0b1536]">
-                          {pillar.title}
-                        </h3>
-                        <p className="text-sm leading-relaxed text-slate-600">
-                          {pillar.outcomeSummary}
-                        </p>
-
-                        
+                        <span className="text-xs font-bold text-[#1438f5]">{card.badge}</span>
+                        <h3 className="text-xl font-extrabold text-[#0b1536]">{card.title}</h3>
+                        <p className="text-sm leading-relaxed text-slate-600">{card.desc}</p>
                       </div>
-
-                      <div className="mt-5 flex items-center justify-between border-t border-[#eef2fb] pt-4">
-
+                      <div className="mt-5 border-t border-[#eef2fb] pt-4">
                         <button
                           type="button"
-                          onClick={() => {
-                            window.history.pushState(null, '', `/services?category=${pillar.id}`);
-                            setActiveTab('services');
-                          }}
+                          onClick={() => navigateToTab(card.tab)}
                           className="text-xs font-bold text-[#1438f5] hover:underline"
                         >
-                          Explore services →
+                          {card.cta} →
                         </button>
                       </div>
                     </article>
                   ))}
+                </div>
+
+                <div className="flex flex-col gap-4 rounded-2xl border border-[#dce4f8] bg-[#f7f9ff] p-6 sm:flex-row sm:items-center sm:justify-between">
+                  <p className="max-w-2xl text-sm text-slate-700">
+                    Want a founder to do it with you? Monthly cash and collections support, loan-file reviews and year-end payment reviews are scoped on a short call.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => openAssessmentForm('Done-with-you support: cash, collections, loan file or year-end payment review')}
+                    className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[#1438f5] px-6 py-3 text-sm font-bold text-white hover:bg-[#0e2cd4]"
+                  >
+                    Talk to a founder <ArrowRight className="h-4 w-4" />
+                  </button>
                 </div>
               </div>
             </section>
@@ -568,95 +571,6 @@ export default function App() {
               </Suspense>
             </div>
 
-            {/* 4. HOW THE PIECES CONNECT */}
-            <section className="border-y border-[#e8eefb] bg-[#f7f9ff] py-14 sm:py-18 px-4 sm:px-6">
-              <div className="mx-auto max-w-6xl space-y-8">
-                <div className="max-w-2xl">
-                  <p className="text-xs font-bold text-[#1438f5]">Working together</p>
-                  <h2 className="mt-1 text-2xl font-extrabold text-[#0b1536] sm:text-3xl">
-                    Why vCFO, back-office ops, risk, and IT sit under one roof
-                  </h2>
-                  <p className="mt-2 text-sm text-slate-600">
-                    Click any link below to see how one team’s work strengthens the next.
-                  </p>
-                </div>
-
-                <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
-                  <div className="space-y-2.5">
-                    {SYNERGY_PATHWAYS.map((pathway) => {
-                      const active = pathway.id === activeSynergy.id;
-                      return (
-                        <button
-                          key={pathway.id}
-                          type="button"
-                          aria-pressed={active}
-                          onClick={() => setActiveSynergyId(pathway.id)}
-                          className={`w-full rounded-2xl border p-4 text-left transition ${
-                            active
-                              ? 'border-[#1438f5] bg-[#1438f5] text-white'
-                              : 'border-[#e3eaf9] bg-white text-[#0b1536] hover:border-[#9eb3fb]'
-                          }`}
-                        >
-                          <div className="flex items-center justify-between text-xs font-semibold">
-                            <span>{pathway.from} → {pathway.to}</span>
-                            <ChevronRight className="h-4 w-4" />
-                          </div>
-                          <p className={`mt-1 text-sm font-bold ${active ? 'text-white' : 'text-[#0b1536]'}`}>
-                            {pathway.headline}
-                          </p>
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  <div className="flex flex-col justify-between rounded-2xl border border-[#dce4f8] bg-white p-6 sm:p-7">
-                    <div className="space-y-3">
-                      <p className="text-xs font-bold text-[#1438f5]">
-                        {activeSynergy.from} + {activeSynergy.to}
-                      </p>
-                      <h3 className="text-2xl font-extrabold text-[#0b1536]">
-                        {activeSynergy.headline}
-                      </h3>
-                      <p className="text-sm leading-relaxed text-slate-600">
-                        {activeSynergy.description}
-                      </p>
-                      <p className="rounded-xl bg-[#f7f9ff] border border-[#e6ecfa] px-4 py-3 text-xs text-slate-700">
-                        <strong className="text-[#0b1536]">Result:</strong> {activeSynergy.outcome}
-                      </p>
-                    </div>
-
-                    <div className="mt-6 flex flex-wrap gap-3 pt-4 border-t border-[#eef2fb]">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          openAssessmentForm(
-                            `Joined-up briefing — ${activeSynergy.from} & ${activeSynergy.to}`
-                          )
-                        }
-                        className="rounded-full bg-[#1438f5] px-5 py-2 text-xs font-bold text-white hover:bg-[#0e2cd4]"
-                      >
-                        Scope this together
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          window.history.pushState(
-                            null,
-                            '',
-                            `/services?service=${activeSynergy.recommendedModuleId}`
-                          );
-                          setActiveTab('services');
-                        }}
-                        className="rounded-full border border-[#d5dff5] bg-white px-5 py-2 text-xs font-semibold text-[#0b1536] hover:border-[#1438f5]"
-                      >
-                        View service scope
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </section>
-
             {/* 5. LIGHT READINESS CHECK BANNER & SIMPLE PROCESS */}
             <section className="bg-white py-16 px-4 sm:px-6">
               <div className="mx-auto max-w-6xl space-y-12">
@@ -667,7 +581,7 @@ export default function App() {
                       Want a quick benchmark before we talk?
                     </h2>
                     <p className="text-sm leading-relaxed text-slate-600">
-                      Take our 3-minute blind readiness check across cash, back-office MIS, controls, and IT delivery. Zero sensitive figures needed.
+                      Take our 3-minute blind readiness check across cash, collections, reporting and controls. No sensitive figures needed.
                     </p>
                   </div>
                   <button
@@ -710,6 +624,34 @@ export default function App() {
           </Suspense>
         )}
 
+        {/* ══════════════ 43B(h) CHECK ══════════════ */}
+        {activeTab === 'msme-check' && (
+          <Suspense
+            fallback={
+              <div className="py-20 px-6 max-w-6xl mx-auto text-center text-sm text-slate-500">
+                Loading the 43B(h) check…
+              </div>
+            }
+          >
+            <section className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
+              <MSME43BChecker />
+            </section>
+          </Suspense>
+        )}
+
+        {/* ══════════════ INSTANT REPORTS ══════════════ */}
+        {activeTab === 'instant-reports' && (
+          <Suspense
+            fallback={
+              <div className="py-20 px-6 max-w-6xl mx-auto text-center text-sm text-slate-500">
+                Loading instant reports…
+              </div>
+            }
+          >
+            <InstantReports onNavigateTab={navigateToTab} />
+          </Suspense>
+        )}
+
         {/* ══════════════ HOW WE WORK ══════════════ */}
         {activeTab === 'how-it-works' && (
           <section className="mx-auto max-w-4xl space-y-8 px-4 py-12 sm:px-6 sm:py-16">
@@ -719,19 +661,19 @@ export default function App() {
                 Straightforward from day one
               </h1>
               <p className="mx-auto max-w-2xl text-sm leading-relaxed text-slate-600">
-                Scope, timeline, regulatory touchpoints (SOX, IFRS, US GAAP, ESG), and fees are confirmed in writing before any work starts.
+                Scope, timeline and fees are confirmed in writing before any paid work starts. Every report and review is checked by a founder.
               </p>
             </div>
 
             <ol className="space-y-3">
               {[
                 {
-                  title: 'Run guided scoping or the 3-min check',
-                  desc: 'Narrow down the main bottleneck and generate a clean summary without uploading sensitive records.',
+                  title: 'Start with a free check',
+                  desc: 'Run the 43B(h) check, the loan snapshot or the 3-minute readiness check. Key numbers show free on screen.',
                 },
                 {
-                  title: 'Complimentary 30-minute discovery call',
-                  desc: 'Talk through priorities with a practice lead and confirm whether finance, back-office ops, ERM, PMO, or IT/web delivery fits best.',
+                  title: 'Get the PDF or talk to a founder',
+                  desc: 'Buy the instant report, or book a short call if you want a founder to work through the numbers with you.',
                 },
                 {
                   title: 'Agree on scope, timing and fees',
@@ -766,26 +708,26 @@ export default function App() {
             <div className="space-y-3 text-center">
               <p className="text-xs font-bold text-[#1438f5]">About Navigalex</p>
               <h1 className="text-3xl font-extrabold text-[#0b1536] sm:text-4xl">
-                Practical corporate advisory, built to work together
+                Practical cash and compliance help for Indian businesses
               </h1>
               <p className="mx-auto max-w-2xl text-sm leading-relaxed text-slate-600">
-                Navigalex connects finance, back-office operations, risk, strategy, PMO, and web engineering so leadership teams spend less time managing silos and more time moving forward.
+                Navigalex helps owners of Indian micro, small and mid-sized businesses collect what they are owed, pay suppliers without tax surprises and prepare for lenders, with fixed prices and founder-reviewed output.
               </p>
             </div>
 
             <div className="grid gap-4 md:grid-cols-3">
               {[
                 {
-                  title: 'Plain-spoken & outcome-led',
-                  desc: 'We focus on cash clarity, smooth operations, stronger controls, and dependable delivery rather than jargon-heavy reports.',
+                  title: 'Plain-spoken & fixed-price',
+                  desc: 'You see the price and the turnaround before you start. No jargon-heavy reports.',
                 },
                 {
-                  title: 'Connected across teams',
-                  desc: 'vCFO numbers, back-office MIS, ERM priorities, and IT & web workflows sit inside one coordinated plan.',
+                  title: 'Built for Indian rules',
+                  desc: 'Section 43B(h), MSMED Act interest, Udyam registration and lender document norms are built into the tools.',
                 },
                 {
                   title: 'Clear scope limits',
-                  desc: 'We support SOX, IFC, IFRS, US GAAP, ESG readiness, daily ops, and web builds while leaving statutory audits and legal filings to licensed counsel.',
+                  desc: 'Our output is screening and preparation. Audits, tax filings, legal notices and loan applications stay with your CA, advocate and lender.',
                 },
               ].map((card) => (
                 <article
@@ -797,7 +739,7 @@ export default function App() {
                 </article>
               ))}
             </div>
-            <a className="inline-flex min-h-11 items-center font-bold text-[#1438f5] underline" href="/services">Explore advisory services</a>
+            <a className="inline-flex min-h-11 items-center font-bold text-[#1438f5] underline" href="/services">Explore services</a>
           </section>
         )}
 
@@ -806,10 +748,10 @@ export default function App() {
           <section className="mx-auto max-w-3xl space-y-8 px-4 py-12 sm:px-6 sm:py-16">
             <div className="text-center space-y-2">
               <p className="text-xs font-bold text-[#1438f5]">
-                Complimentary 30-Minute Discovery Call
+                Short scoping call
               </p>
               <h1 className="text-3xl font-extrabold text-[#0b1536] sm:text-4xl">
-                Book an Executive Briefing
+                Talk to a founder
               </h1>
               <p className="text-sm text-slate-600">
                 Pick a time window and tell us briefly what is on your plate.

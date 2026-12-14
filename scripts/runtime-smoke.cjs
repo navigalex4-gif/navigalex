@@ -261,14 +261,14 @@ async function main() {
     const loanPdf = await request('/api/reports/loan-readiness/pdf', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(loanBody) });
     assert(loanPdf.response.ok && loanPdf.text.startsWith('%PDF-1.4') && loanPdf.text.includes('LOAN READINESS SNAPSHOT') && loanPdf.text.includes('Combined DSCR'), 'verified payment generates the loan readiness PDF');
 
-    const invalidCibil = await request('/api/cibil-scan', {
+    const invalidCibil = await request('/api/debt-service-check', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ turnover: '', monthlyEmi: '0', ccLimit: '0', overdueDebtors: '0', annualOperatingProfit: '0' })
     });
     assert(invalidCibil.response.status === 400, 'DSCR scanner rejects missing financial inputs');
 
-    const validCibil = await request('/api/cibil-scan', {
+    const validCibil = await request('/api/debt-service-check', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({

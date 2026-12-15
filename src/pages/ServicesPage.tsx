@@ -20,24 +20,17 @@ function readRecommendedService(): string | null {
 function readCategoryFilter(): PillarId | 'all' {
   if (typeof window === 'undefined') return 'all';
   const cat = new URLSearchParams(window.location.search).get('category');
-  if (cat === 'resilience' || cat === 'capital' || cat === 'growth' || cat === 'delivery') {
+  if (cat === 'payments' || cat === 'lenders' || cat === 'cash') {
     return cat;
   }
   return 'all';
 }
 
 const RELATED_SERVICE: Record<string, string> = {
-  'risk-assurance': 'controls-fraud',
-  'controls-fraud': 'funding-readiness',
-  'financial-clarity': 'contract-collections',
   'contract-collections': 'financial-clarity',
+  'dues-recovery': 'financial-clarity',
   'funding-readiness': 'financial-clarity',
-  'back-office-ops': 'it-web-development',
-  'growth-governance': 'risk-assurance',
-  'strategy-sprint': 'project-delivery',
-  'project-delivery': 'strategy-sprint',
-  'digital-workflow-review': 'controls-fraud',
-  'it-web-development': 'back-office-ops',
+  'financial-clarity': 'contract-collections',
 };
 
 export default function ServicesPage({ onInquiry }: ServicesPageProps) {
@@ -102,7 +95,7 @@ export default function ServicesPage({ onInquiry }: ServicesPageProps) {
     <section className="mx-auto max-w-6xl space-y-10 px-4 py-12 sm:px-6 sm:py-16">
       <header className="mx-auto max-w-3xl space-y-3 text-center">
         <p className="text-xs font-bold tracking-wide text-[#1438f5]">
-          Advisory Services
+          Services
         </p>
         <h1 className="text-3xl font-extrabold tracking-tight text-[#0b1536] sm:text-5xl">
           {recommendedModule
@@ -111,7 +104,7 @@ export default function ServicesPage({ onInquiry }: ServicesPageProps) {
         </h1>
         <p className="text-base leading-relaxed text-slate-600">
           {recommendedModule
-            ? 'Review what this scope covers, how long it takes, and book a quick 30-minute call to agree details.'
+            ? 'Review what this scope covers, how long it takes, and book a short call with a founder to agree details.'
             : 'Choose an area or search for a problem. Open a service to see the work, the timeline and related support.'}
         </p>
         
@@ -191,7 +184,7 @@ export default function ServicesPage({ onInquiry }: ServicesPageProps) {
             </button>
             <button
               type="button"
-              onClick={() => onInquiry(`Briefing request — ${recommendedModule.title}`)}
+              onClick={() => onInquiry(`Service enquiry — ${recommendedModule.title}`)}
               className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full bg-[#1438f5] px-6 py-2.5 text-xs font-bold text-white hover:bg-[#0e2cd4]"
             >
               Discuss this scope <ArrowRight className="h-3.5 w-3.5" />
@@ -203,14 +196,13 @@ export default function ServicesPage({ onInquiry }: ServicesPageProps) {
       {/* Clean Filter & Search Strip */}
       {!recommendedId && (
         <div className="flex flex-col gap-3 rounded-2xl border border-[#e3eaf9] bg-[#f7f9ff] p-4 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Advisory pillar filters">
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Service area filters">
             {(
               [
                 ['all', 'All areas'],
-                ['resilience', 'Controls & Risk'],
-                ['capital', 'Cash & Back-Office'],
-                ['growth', 'Growth & Board'],
-                ['delivery', 'PMO, IT & Web'],
+                ['payments', 'Payments'],
+                ['lenders', 'Lenders'],
+                ['cash', 'Cash'],
               ] as const
             ).map(([id, label]) => (
               <button
@@ -234,8 +226,8 @@ export default function ServicesPage({ onInquiry }: ServicesPageProps) {
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search cash, back-office, web dev, SOX…"
-              aria-label="Search advisory capabilities"
+              placeholder="Search 43B(h), loan, overdue, cash…"
+              aria-label="Search services"
               className="w-full min-w-0 py-1.5 text-xs text-[#0b1536] outline-none"
             />
             {(query || selectedPillar !== 'all') && (
@@ -297,7 +289,7 @@ export default function ServicesPage({ onInquiry }: ServicesPageProps) {
       {!recommendedId && visiblePillars.length === 0 && (
         <div className="rounded-2xl border border-[#e3eaf9] bg-[#f8faff] p-8 text-center">
           <p className="text-sm text-slate-600">
-            Nothing matched "{query}". Reset filters or book a quick chat with a practice lead.
+            Nothing matched "{query}". Reset filters or book a quick chat with a founder.
           </p>
           <button
             type="button"
@@ -310,7 +302,7 @@ export default function ServicesPage({ onInquiry }: ServicesPageProps) {
       )}
 
       <p className="rounded-2xl border border-[#e3eaf9] bg-[#f7f9ff] p-5 text-xs leading-relaxed text-slate-600">
-        <strong className="text-[#0b1536]">Scope note:</strong> Navigalex provides business advisory, finance, back-office operations, risk, PMO, and IT/web delivery within written client scopes. Support for SOX, IFC, IFRS, US GAAP, and ESG prepares management teams; statutory audits, legal representation, and formal tax filings remain outside scope unless carried out by licensed practitioners under separate engagement.
+        <strong className="text-[#0b1536]">Scope note:</strong> Navigalex provides screening, calculation and preparation support for Indian businesses within written scopes. Audits, tax filings, legal representation and loan applications stay with your CA, advocate and lender, and prices and timelines are confirmed in writing before paid work starts.
       </p>
     </section>
   );

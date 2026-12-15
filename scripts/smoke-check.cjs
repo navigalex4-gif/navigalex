@@ -43,15 +43,16 @@ assert(server.includes('((debtors / 100) / t) * 100'), 'overdue receivables shar
 // ─── Light Theme, Non-AI Copy & Outcome Pillars ───
 assert(app.includes('Get paid on time.') && app.includes('Check your 43B(h) exposure') && app.includes('See instant reports'), 'homepage leads with the SME problem and the two tool CTAs');
 assert(app.includes('spaceship-hero-glow') && app.includes('#1438f5'), 'website uses light Spaceship-inspired cobalt blue palette');
-assert(framework.includes('SOX') && framework.includes('ESG') && framework.includes('IFRS') && framework.includes('US GAAP'), 'regulatory standards SOX, ESG, IFRS, and US GAAP are prominently represented');
-assert(framework.includes('Stronger Controls & Operational Resilience') && framework.includes('Capital Efficiency & Financial Clarity') && framework.includes('Growth Strategy & Boardroom Decisions') && framework.includes('Project Delivery & Digital Governance'), 'four outcome-led advisory pillars are defined cleanly');
-assert(framework.includes('vCFO Advisory') && framework.includes('ERM & Controls') && framework.includes('PMO Governance'), 'cross-disciplinary synergy between vCFO, ERM, and PMO is highlighted');
-assert(framework.includes('Managed Back-Office, Finance Ops & MIS Desk') && framework.includes('IT Systems, Custom Web Dev & Client Portals'), 'back-office operations and IT/web development services are included cleanly');
-assert(server.includes('Managed Back-Office, Finance Ops & MIS Desk') && server.includes('IT Systems, Custom Web Dev & Client Portals'), 'bot chat catalogue covers back-office ops and IT/web development');
+assert(framework.includes('Section 43B(h)') && framework.includes('MSMED Act 2006') && !framework.includes('US GAAP') && !framework.includes('SOX'), 'service catalogue cites Indian payment rules and not SOX or US GAAP');
+assert(framework.includes('Paying and Getting Paid on Time') && framework.includes('Bank and Lender Readiness') && framework.includes('Cash and Collections Control') && !framework.includes('Growth Strategy & Boardroom Decisions'), 'three SME pillars are defined cleanly');
+assert(framework.includes('Payment Rule Shield') && framework.includes('Dues Recovery Kit') && framework.includes('Bank-Ready Loan File') && framework.includes('Cash & Collections Desk'), 'the four SME service names are present');
+assert(!framework.includes('Custom Web Dev') && !framework.includes('Managed Back-Office') && !framework.includes('PMO Baseline'), 'enterprise-only services are removed from the catalogue');
+assert(server.includes('Service 1 — Payment Rule Shield') && server.includes('Not offered: statutory audit'), 'bot chat catalogue matches the four SME services and states what is not offered');
 assert(!app.includes('Recent mandate:') && !app.includes('Case note:') && !services.includes('Case proof:'), 'unverified case claims are not displayed');
 
 // ─── Financial Genie Executive Scoping Engine ───
-assert(genie.includes('Executive Scoping Engine') && genie.includes('Tailored Diagnostic Summary'), 'Financial Genie acts as an Executive Scoping Engine producing a Tailored Diagnostic Summary');
+assert(genie.includes('Quick Scoping') && genie.includes('Tailored Diagnostic Summary'), 'Financial Genie runs quick scoping and produces a Tailored Diagnostic Summary');
+assert(['contract-collections', 'dues-recovery', 'funding-readiness', 'financial-clarity'].every((id) => framework.includes(`id: '${id}'`)) && !framework.includes('risk-assurance') && !framework.includes('it-web-development') && !framework.includes('SYNERGY_PATHWAYS'), 'service catalogue holds only the four SME services');
 assert(genie.includes('Book 30-Min Discovery Call'), 'Financial Genie leads directly to a complimentary 30-minute discovery call');
 assert(genie.includes("fetch('/api/bot/chat'") && genie.includes('chatBusy') && genie.includes('chatRequestVersion.current += 1'), 'Financial Genie connects safely to live advisory chat API with race-safe resets');
 assert(app.includes("import('./components/InstantReports')") && app.includes("import('./components/MSME43BChecker')") && app.includes("pathname.startsWith('/43b-h-check')") && app.includes("pathname.startsWith('/instant-reports')"), 'paid SME tools are reachable at /43b-h-check and /instant-reports');
@@ -59,7 +60,7 @@ assert(!app.includes('SYNERGY_PATHWAYS') && !app.includes('US GAAP') && !app.inc
 
 // ─── Services & Advisory-First Lead Magnets ───
 assert(services.includes('Mechanisms:') && services.includes('Your matched starting scope'), 'Services page frames outcomes first, subordinates mechanisms and matches starting scope');
-assert(framework.includes("'digital-workflow-review': 'digital-workflow-review'"), 'service handoffs and aliases resolve cleanly');
+assert(framework.includes("'dues-recovery': 'dues-recovery'") && framework.includes("'back-office-ops': 'financial-clarity'"), 'service handoffs and aliases resolve cleanly');
 assert(page.includes('3-Min Readiness Benchmark') && page.includes('Readiness Scorecard') && page.includes('Book 30-Min Readiness Briefing'), 'Benchmarks hub leads with blind benchmark readiness assessment');
 assert(page.includes('/api/documents/analyze') && page.includes('/api/assessments/run') && page.includes('/api/debt-service-check'), 'all diagnostic tools remain wired to their backend APIs');
 assert(!page.includes('{{DIAGNOSTIC_PRICE}}') && !page.includes('Start Paid Diagnostic'), 'legacy paid-diagnostic placeholder copy is removed');

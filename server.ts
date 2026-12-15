@@ -849,13 +849,13 @@ Respond with ONLY a JSON object (no markdown fences, no extra commentary) in exa
     return { text: response.text, model };
   }
 
-  // Keep Executive Scoping Engine guidance aligned with Navigalex's four outcome-led advisory pillars.
+  // Keep Genie guidance aligned with Navigalex's four SME services (src/lib/advisoryFramework.ts).
   app.post('/api/bot/chat', botRateLimit, async (req, res) => {
     const { message, history, visitorId } = req.body || {};
     if (typeof message !== 'string' || !message.trim()) return res.status(400).json({ error: 'Message is required' });
     if (message.length > 4000) return res.status(413).json({ error: 'Please keep each message under 4,000 characters.' });
 
-    recordVisitorActivity(req, visitorId || '', 'BOT_CHAT', '/executive-scoping', 'Executive asked Financial Genie a scoping question.');
+    recordVisitorActivity(req, visitorId || '', 'BOT_CHAT', '/executive-scoping', 'Visitor asked Financial Genie a scoping question.');
     const recentHistory = Array.isArray(history) ? history.slice(-8) : [];
     const conversation = recentHistory
       .filter((item: any) => item && typeof item.text === 'string')
@@ -863,17 +863,19 @@ Respond with ONLY a JSON object (no markdown fences, no extra commentary) in exa
       .join('\n');
 
     const serviceCatalog = [
-      'Pillar 1 — Stronger Controls & Operational Resilience (SOX, IFC, ESG, Statutory compliance): Business Risk & Assurance Review (Risk Management & Assurance Review) and Control Environment & Process Resilience (Controls & Fraud-Prevention Snapshot), using internal audit walkthroughs, risk scoring, and control checks behind the scenes. Usually 5–10 working days.',
-      'Pillar 2 — Capital Efficiency & Financial Clarity (IFRS, US GAAP, Statutory compliance): vCFO & Cash-Flow Transformation (Financial Clarity Check) for 13-week rolling cash visibility and cost optimisation; Managed Back-Office, Finance Ops & MIS Desk for daily bookkeeping, AP/AR, bank reconciliations, payroll support, and monthly MIS; Commercial Contracts & Collections Review (Contract & Collections Review); and Lender & Funding Readiness Check. Usually 5–7 working days or ongoing back-office desk.',
-      'Pillar 3 — Growth Strategy & Boardroom Decisions (ESG, IFRS, Rigorous governance): Leadership & Decision Governance Sprint (Growth & Governance Sprint) and Growth Options & M&A Readiness Sprint (Strategy & Market Growth Sprint). Usually 7–10 working days.',
-      'Pillar 4 — Project Delivery & Digital Governance (SOX / ITGC, Digital governance): PMO Baseline & Program Recovery Review (Project Delivery & Recovery Review), Digital Workflows & IT Governance Review (Digital Workflow & Systems Review), and IT Systems, Custom Web Dev & Client Portals (business websites, portals, dashboards, API links, and support). Advisory runs 5–7 working days; web builds run 2–6 weeks by milestone.',
-      'Working Together: vCFO cash plans, back-office MIS, ERM risk limits, PMO checkpoints, and IT/web workflows reinforce each other under one roof.'
+      'Navigalex helps Indian businesses with turnover up to about ₹100 Cr (micro, small and lower-medium enterprises) with cash and compliance. Output is screening and preparation; audits, tax filings, legal notices and loan applications stay with the client\'s CA, advocate and lender.',
+      'Free or low-cost tools on the site: MSME 43B(h) payment ledger check (PDF report), delayed-payment follow-up pack for up to 20 invoices, loan readiness snapshot, debt-service check, contract risk reader and a 3-minute readiness check.',
+      'Service 1 — Payment Rule Shield (43B(h) year-end review): screens the supplier ledger against the MSMED Act 15- and 45-day limits and Section 43B(h), shows interest exposure and gives a pay-before-year-end schedule. About 3 working days.',
+      'Service 2 — Dues Recovery Kit: for micro and small suppliers owed money beyond 45 days; interest calculation, demand letter and filing checklist for the MSME dispute-resolution portal. Not legal representation. About 2 working days.',
+      'Service 3 — Bank-Ready Loan File: debt-service coverage with a stress test, GST / income-tax / bank-data consistency flags, lender document checklist and a one-page business note. No loan broking, no success fees. About 5 working days.',
+      'Service 4 — Cash & Collections Desk: rolling 13-week cash view, weekly collections list and a one-page owner report; monthly support with a weekly cycle.',
+      'Not offered: statutory audit, tax filing, legal representation, loan arranging, SOX or US GAAP work, M&A, PMO, ERM, or custom web development.'
     ].join('\n');
 
     const prompt = [
       "You are Financial Genie, Navigalex’s advisory assistant. Answer the visitor’s latest question directly, in the language and script they use, including Roman Hindi or Hinglish.",
       "Use the conversation for follow-ups. For a greeting, greet them briefly and ask what they need. For a concrete problem, use the details they gave and offer one practical next step. Ask one focused question only if it helps.",
-      "Use the framework below for claims about Navigalex. Mention only services relevant to the question. Do not invent prices, client names, live data, legal authority or guarantees. Never request confidential identifiers.",
+      "Use the framework below for claims about Navigalex. If asked for something listed as Not offered, say so plainly and suggest the nearest listed service or a CA. Mention only services relevant to the question. Do not invent prices, client names, live data, legal authority or guarantees. Never request confidential identifiers.",
       "Advisory framework:", serviceCatalog,
       "Previous conversation:", conversation || "(none)",
       "Current question:", message

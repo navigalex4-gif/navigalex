@@ -30,48 +30,36 @@ type ChatReply = {
 
 const MANDATE_OBJECTIVES = [
   'Fix a pressing problem fast',
-  'Get ready for a board, bank, or audit review',
-  'Put steady cost & governance habits in place',
+  'Get ready for a bank review or the financial year-end',
+  'Put a steady weekly routine in place',
 ] as const;
 
 const ENTERPRISE_SCALES = [
-  'Growing firm (< ₹25 Cr)',
-  'Mid-market (₹25–250 Cr)',
-  'Large / multi-entity (₹250 Cr+)',
+  'Micro (turnover up to ₹10 Cr)',
+  'Small (₹10–100 Cr)',
+  'Medium (₹100–500 Cr)',
 ] as const;
 
-const REGULATORY_OPTIONS = ['SOX / IFC', 'IFRS / US GAAP', 'ESG', 'Statutory compliance'] as const;
+const REGULATORY_OPTIONS = ['Section 43B(h)', 'MSMED Act interest', 'Lender requirements', 'GST / tax compliance'] as const;
 
 const QUICK_PROMPTS = [
-  'We need reliable back-office & MIS support',
-  'Looking for custom IT & web development',
-  'How do vCFO and ERM work together?',
+  'A customer is paying me late',
+  'Which supplier dues are at risk under 43B(h)?',
+  'I need a bank loan file ready',
 ] as const;
 
 function matchBottleneckFromText(raw: string): ScopingBottleneck | null {
   const q = raw.toLowerCase();
-  if (/(back[- ]?office|bookkeeping|payroll|ap\/ar|reconciliation|mis\b|accounting ops|admin support|shared services)/.test(q)) {
-    return SCOPING_BOTTLENECKS.find((b) => b.id === 'back-office-ops') ?? null;
+  if (/(43b|supplier|vendor|payable|udyam|msme supplier|45 days|year[- ]?end|disallow)/.test(q)) {
+    return SCOPING_BOTTLENECKS.find((b) => b.id === 'supplier-payments') ?? null;
   }
-  if (/(web dev|website|web app|portal|custom software|api integration|dashboard|frontend|backend|it services|ui\/ux)/.test(q)) {
-    return SCOPING_BOTTLENECKS.find((b) => b.id === 'it-web-dev') ?? null;
-  }
-  if (/(invoice|overdue|late payment|receivable|collection|contract|clause)/.test(q)) {
+  if (/(invoice|overdue|late payment|pays? late|receivable|collection|customer|contract|clause|interest on delay)/.test(q)) {
     return SCOPING_BOTTLENECKS.find((b) => b.id === 'contract-receivables') ?? null;
   }
-  if (/(lender|loan|dscr|debt|refinanc|funding|ifrs|gaap|valuation)/.test(q)) {
+  if (/(lender|loan|dscr|debt|refinanc|funding|bank|limit|cc limit|overdraft|emi)/.test(q)) {
     return SCOPING_BOTTLENECKS.find((b) => b.id === 'lender-reporting') ?? null;
   }
-  if (/(sox|ifc|audit|fraud|control|erm|risk|compliance|esg)/.test(q)) {
-    return SCOPING_BOTTLENECKS.find((b) => b.id === 'controls-erm') ?? null;
-  }
-  if (/(pmo|milestone|project|digital|erp|itgc|workflow|vendor|software|turnaround)/.test(q)) {
-    return SCOPING_BOTTLENECKS.find((b) => b.id === 'pmo-digital') ?? null;
-  }
-  if (/(board|strategy|m&a|expansion|capital allocation|governance|ownership)/.test(q)) {
-    return SCOPING_BOTTLENECKS.find((b) => b.id === 'strategy-board') ?? null;
-  }
-  if (/(cash|cost|margin|working capital|vcfo|liquidity|profit)/.test(q)) {
+  if (/(cash|cost|margin|working capital|liquidity|profit|13[- ]week)/.test(q)) {
     return SCOPING_BOTTLENECKS.find((b) => b.id === 'cash-capital') ?? null;
   }
   return null;
@@ -82,7 +70,7 @@ export default function GenieWorkspace({ onOpenAssessment, onNavigateTab }: Geni
   const [selectedBottleneckId, setSelectedBottleneckId] = useState<string | null>(null);
   const [objective, setObjective] = useState<string>(MANDATE_OBJECTIVES[0]);
   const [scale, setScale] = useState<string>(ENTERPRISE_SCALES[1]);
-  const [regulatoryFocus, setRegulatoryFocus] = useState<string[]>(['Statutory compliance']);
+  const [regulatoryFocus, setRegulatoryFocus] = useState<string[]>(['Section 43B(h)']);
   const [contextNote, setContextNote] = useState('');
   const [copiedSummary, setCopiedSummary] = useState(false);
 
@@ -131,17 +119,17 @@ export default function GenieWorkspace({ onOpenAssessment, onNavigateTab }: Geni
 
   const buildDiagnosticSummaryText = () => {
     if (!selectedBottleneck || !recommendedModule || !recommendedPillar) return '';
-    const regList = regulatoryFocus.length ? regulatoryFocus.join(', ') : 'General governance';
+    const regList = regulatoryFocus.length ? regulatoryFocus.join(', ') : 'General';
     return [
       `Tailored Diagnostic Summary — ${recommendedModule.title}`,
       `Pillar: ${recommendedPillar.title}`,
       `Priority area: ${selectedBottleneck.label}`,
       `Goal: ${objective}`,
       `Business size: ${scale}`,
-      `Standards: ${regList}`,
+      `Rules: ${regList}`,
       `Joined-up approach: ${selectedBottleneck.synergyNote}`,
       contextNote.trim() ? `Note: ${contextNote.trim()}` : '',
-      'Requested: Complimentary 30-minute discovery call with a practice lead.',
+      'Requested: Short scoping call with a founder.',
     ]
       .filter(Boolean)
       .join('\n');
@@ -245,7 +233,7 @@ export default function GenieWorkspace({ onOpenAssessment, onNavigateTab }: Geni
   return (
     <section
       id="financial-genie-workspace"
-      aria-label="Financial Genie Executive Scoping Engine"
+      aria-label="Financial Genie Quick Scoping"
       className="mx-auto w-full max-w-6xl scroll-mt-24 px-4 py-12 sm:px-6 sm:py-16"
     >
       <div className="overflow-hidden rounded-3xl border border-[#dce4f8] bg-white shadow-[0_18px_45px_-24px_rgba(20,56,245,0.18)]">
@@ -254,7 +242,7 @@ export default function GenieWorkspace({ onOpenAssessment, onNavigateTab }: Geni
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="text-xs font-bold tracking-wide text-[#1438f5]">
-                Financial Genie · Executive Scoping Engine
+                Financial Genie · Quick Scoping
               </p>
               <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-[#0b1536] sm:text-3xl">
                 Find the right starting point in under a minute
@@ -500,7 +488,7 @@ export default function GenieWorkspace({ onOpenAssessment, onNavigateTab }: Geni
 
                 <div>
                   <label className="block text-xs font-bold text-[#0b1536]">
-                    Standards that matter here
+                    Rules that matter here
                   </label>
                   <div className="mt-2 flex flex-wrap gap-2">
                     {REGULATORY_OPTIONS.map((tag) => {

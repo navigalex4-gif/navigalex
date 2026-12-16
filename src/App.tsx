@@ -316,7 +316,7 @@ export default function App() {
 
       {/* ══════════════ LIGHT CLEAN HEADER ══════════════ */}
       <header className="sticky top-0 z-50 border-b border-[#e4eaf8] bg-white/95 backdrop-blur-md">
-        <div className="mx-auto flex h-[68px] max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+        <div className="mx-auto flex h-[68px] max-w-[1200px] items-center justify-between gap-4 px-4 sm:px-6">
           <button
             type="button"
             aria-label="Go to Navigalex home"
@@ -336,7 +336,7 @@ export default function App() {
             </span>
           </button>
 
-          <nav className="hidden lg:flex items-center gap-1" aria-label="Primary navigation">
+          <nav className="hidden xl:flex items-center gap-1" aria-label="Primary navigation">
             {NAV_ITEMS.map(([tab, label]) => (
               <button
                 key={tab + '-' + label}
@@ -358,7 +358,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => openAssessmentForm('Short scoping call with a founder')}
-              className="inline-flex min-h-10 items-center justify-center rounded-full bg-[#1438f5] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#0e2cd4] sm:px-5 sm:text-sm cursor-pointer whitespace-nowrap"
+              className="inline-flex min-h-10 items-center justify-center rounded-full bg-[#ffb020] px-4 py-2 text-xs font-bold text-[#0b1536] transition hover:bg-[#f59e0b] sm:px-5 sm:text-sm cursor-pointer whitespace-nowrap"
             >
               <span className="sm:hidden">Book call</span>
               <span className="hidden sm:inline">Talk to a founder</span>
@@ -369,7 +369,7 @@ export default function App() {
               onClick={() => setMobileMenuOpen((prev) => !prev)}
               aria-label="Toggle mobile menu"
               aria-expanded={mobileMenuOpen}
-              className="lg:hidden inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#d5dff5] bg-white text-[#0b1536]"
+              className="xl:hidden inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#d5dff5] bg-white text-[#0b1536]"
             >
               {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -377,7 +377,7 @@ export default function App() {
         </div>
 
         {mobileMenuOpen && (
-          <div className="lg:hidden border-t border-[#e4eaf8] bg-white px-4 py-4 shadow-lg">
+          <div className="xl:hidden border-t border-[#e4eaf8] bg-white px-4 py-4 shadow-lg">
             <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
               {NAV_ITEMS.map(([tab, label]) => (
                 <button
@@ -417,32 +417,32 @@ export default function App() {
         {activeTab === 'home' && (
           <>
             {/* 1. HERO */}
-            <section className="spaceship-hero-glow border-b border-[#e8eefb] px-4 py-16 sm:px-6 sm:py-24">
+            <section className="spaceship-hero-glow border-b border-[#e8eefb] px-4 py-10 sm:px-6 sm:py-16">
               <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:items-center">
                 <div>
                   <p className="text-xs font-bold tracking-wide text-[#1438f5]">
-                    Cash &amp; compliance help for Indian businesses up to ₹100 Cr
+                    Cash &amp; compliance help for Indian businesses up to&nbsp;₹100&nbsp;Cr
                   </p>
-                  <h1 className="mt-4 text-4xl font-extrabold tracking-tight text-[#0b1536] sm:text-6xl leading-[1.06]">
+                  <h1 className="mt-4 text-[22px] font-medium tracking-tight text-[#0b1536] sm:text-[32px] leading-[1.3]">
                     Get paid on time. Pass the bank&apos;s review.{' '}
-                    <span className="text-[#1438f5]">Stay clear of 43B(h).</span>
+                    <span className="text-[#be185d]">Stay clear of 43B(h).</span>
                   </h1>
                   <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">
                     Fixed-price checks and reports for Indian business owners. See the key numbers free, pay only if you want the PDF, and ask a founder to review it with you.
                   </p>
 
-                  <div className="mt-8 flex flex-wrap gap-3">
+                  <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                     <button
                       type="button"
                       onClick={() => navigateToTab('msme-check')}
-                      className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#1438f5] px-7 py-3 text-sm font-bold text-white transition hover:bg-[#0e2cd4] cursor-pointer"
+                      className="inline-flex w-full sm:w-auto min-h-12 items-center justify-center gap-2 rounded-full bg-[#ffb020] px-7 py-3 text-sm font-bold text-[#0b1536] transition hover:bg-[#f59e0b] cursor-pointer"
                     >
                       Check your 43B(h) exposure <ArrowRight className="h-4 w-4" />
                     </button>
                     <button
                       type="button"
                       onClick={() => navigateToTab('instant-reports')}
-                      className="inline-flex min-h-12 items-center justify-center rounded-full border border-[#cfdafa] bg-white px-7 py-3 text-sm font-semibold text-[#0b1536] transition hover:border-[#1438f5] hover:text-[#1438f5] cursor-pointer"
+                      className="inline-flex w-full sm:w-auto min-h-12 items-center justify-center rounded-full border border-[#cfdafa] bg-white px-7 py-3 text-sm font-semibold text-[#0b1536] transition hover:border-[#1438f5] hover:text-[#1438f5] cursor-pointer"
                     >
                       See instant reports
                     </button>
@@ -547,7 +547,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => openAssessmentForm('Done-with-you support: cash, collections, loan file or year-end payment review')}
-                    className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[#1438f5] px-6 py-3 text-sm font-bold text-white hover:bg-[#0e2cd4]"
+                    className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[#ffb020] px-6 py-3 text-sm font-bold text-[#0b1536] hover:bg-[#f59e0b]"
                   >
                     Talk to a founder <ArrowRight className="h-4 w-4" />
                   </button>
@@ -581,13 +581,13 @@ export default function App() {
                       Want a quick benchmark before we talk?
                     </h2>
                     <p className="text-sm leading-relaxed text-slate-600">
-                      Take our 3-minute blind readiness check across cash, collections, reporting and controls. No sensitive figures needed.
+                      Take our 3-minute blind readiness check across payments, lenders and cash. No sensitive figures needed.
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => navigateToTab('benchmarks')}
-                    className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 self-start rounded-full bg-[#1438f5] px-6 py-3 text-sm font-bold text-white hover:bg-[#0e2cd4] lg:self-auto"
+                    className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 self-start rounded-full bg-[#ffb020] px-6 py-3 text-sm font-bold text-[#0b1536] hover:bg-[#f59e0b] lg:self-auto"
                   >
                     Launch Readiness Check <ArrowRight className="h-4 w-4" />
                   </button>
@@ -698,7 +698,7 @@ export default function App() {
                 </li>
               ))}
             </ol>
-            <a className="inline-flex min-h-11 items-center rounded-full bg-[#1438f5] px-5 text-sm font-bold text-white" href="/contact">Request a scoping call</a>
+            <a className="inline-flex min-h-11 items-center rounded-full bg-[#ffb020] px-5 text-sm font-bold text-[#0b1536] hover:bg-[#f59e0b]" href="/contact">Request a scoping call</a>
           </section>
         )}
 
@@ -990,7 +990,7 @@ export default function App() {
                   <button
                     type="submit"
                     disabled={leadSubmitting}
-                    className="w-full rounded-full bg-[#1438f5] py-3.5 text-sm font-bold text-white transition hover:bg-[#0e2cd4] disabled:opacity-60 cursor-pointer"
+                    className="w-full rounded-full bg-[#ffb020] py-3.5 text-sm font-bold text-[#0b1536] transition hover:bg-[#f59e0b] disabled:opacity-60 cursor-pointer"
                   >
                     {leadSubmitting ? 'Sending request…' : 'Confirm 30-Minute Briefing'}
                   </button>
@@ -1017,7 +1017,7 @@ export default function App() {
                 <span className="text-sm font-extrabold text-[#0b1536]">NAVIGALEX</span>
               </button>
               <p className="max-w-sm leading-relaxed text-slate-600">
-                Corporate advisory, back-office operations, PMO, and IT &amp; web delivery — helping leadership teams work as one.
+                Cash and compliance help for Indian businesses up to ₹100 Cr: late payments, 43B(h), loan files and weekly cash.
               </p>
             </div>
 
@@ -1066,7 +1066,7 @@ export default function App() {
                     onClick={() => openAssessmentForm('Direct conversation with a practice lead')}
                     className="hover:text-[#1438f5] transition"
                   >
-                    Book a 30-min call
+                    Talk to a founder
                   </button>
                 </li>
               </ul>
@@ -1074,9 +1074,9 @@ export default function App() {
           </div>
 
           <div className="border-t border-[#e4eaf8] pt-5 flex flex-col justify-between gap-2 text-[11px] text-slate-500 sm:flex-row">
-            <p>© {new Date().getFullYear()} Navigalex Corporate Advisory. All rights reserved.</p>
+            <p>© {new Date().getFullYear()} Navigalex. All rights reserved.</p>
             <p>
-              Advisory covers finance, back-office ops, ERM, controls, strategy, PMO &amp; IT/web builds within written scope — not statutory audit, legal advice, or tax filing.
+              Screening and preparation within a written scope. Not statutory audit, legal advice, tax filing or loan arranging.
             </p>
           </div>
         </div>

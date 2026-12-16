@@ -234,7 +234,7 @@ export default function GenieWorkspace({ onOpenAssessment, onNavigateTab }: Geni
     <section
       id="financial-genie-workspace"
       aria-label="Financial Genie Quick Scoping"
-      className="mx-auto w-full max-w-6xl scroll-mt-24 px-4 py-12 sm:px-6 sm:py-16"
+      className="mx-auto w-full max-w-[1200px] scroll-mt-24 px-4 py-8 sm:px-6 sm:py-16"
     >
       <div className="overflow-hidden rounded-3xl border border-[#dce4f8] bg-white shadow-[0_18px_45px_-24px_rgba(20,56,245,0.18)]">
         {/* Light Editorial Header */}
@@ -292,7 +292,7 @@ export default function GenieWorkspace({ onOpenAssessment, onNavigateTab }: Geni
         </div>
 
         {/* Body */}
-        <div className="p-6 sm:p-8">
+        <div className="p-4 sm:p-8">
           {/* ─── STEP 1 ─── */}
           {step === 'select' && (
             <div className="space-y-8 animate-fadeIn">
@@ -363,7 +363,7 @@ export default function GenieWorkspace({ onOpenAssessment, onNavigateTab }: Geni
                     type="text"
                     value={chatInput}
                     onChange={(e) => setChatInput(e.target.value)}
-                    placeholder="e.g. Cash flow is tight ahead of our bank renewal and project timelines are slipping…"
+                    placeholder="e.g. A customer owes me ₹8 lakh for 90 days…"
                     className="min-h-11 flex-1 rounded-xl border border-[#d5dff5] bg-white px-4 py-2.5 text-sm text-[#0b1536] outline-none placeholder:text-slate-400 focus:border-[#1438f5]"
                   />
                   <button
@@ -522,7 +522,7 @@ export default function GenieWorkspace({ onOpenAssessment, onNavigateTab }: Geni
                     type="text"
                     value={contextNote}
                     onChange={(e) => setContextNote(e.target.value)}
-                    placeholder="e.g. Audit committee meeting next month or loan renewal coming up"
+                    placeholder="e.g. Bank renewal next month or year-end is close"
                     className="mt-2 w-full rounded-xl border border-[#d5dff5] bg-[#f9fbff] px-4 py-3 text-sm text-[#0b1536] outline-none focus:border-[#1438f5] focus:bg-white"
                   />
                 </div>

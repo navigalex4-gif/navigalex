@@ -76,6 +76,7 @@ async function startServer() {
     turnover: string;
     primaryConcern: string;
     contactMethod: string;
+    preferredSlot?: string;
     status: 'New' | 'Under Review' | 'NDA Executed' | 'Diagnostic Delivered' | 'Closed';
     submittedAt: string;
     consentGivenAt: string;
@@ -420,6 +421,7 @@ async function startServer() {
       turnover: safeTurnover || 'Not specified',
       primaryConcern: safePrimaryConcern || 'General advisory inquiry',
       contactMethod: safeContactMethod,
+      ...(safePreferredSlot ? { preferredSlot: safePreferredSlot } : {}),
       status: 'New',
       submittedAt: new Date().toISOString(),
       consentGivenAt: new Date().toISOString(),

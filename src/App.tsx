@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState, lazy, Suspense } from 'react';
+import React, { useEffect, useMemo, useRef, useState, lazy, Suspense } from 'react';
 import {
   ArrowRight,
   Check,
@@ -160,8 +160,10 @@ export default function App() {
     consent: false,
   });
   const [leadSubmitted, setLeadSubmitted] = useState(false);
+  const [leadInquiryId, setLeadInquiryId] = useState<string | null>(null);
   const [leadSubmitting, setLeadSubmitting] = useState(false);
   const [leadSubmitError, setLeadSubmitError] = useState('');
+  const leadErrorRef = useRef<HTMLDivElement>(null);
   const [showPrivacyModal, setShowPrivacyModal] = useState(false);
   const [showGuardrailsModal, setShowGuardrailsModal] = useState(false);
 
@@ -229,6 +231,7 @@ export default function App() {
       setLeadForm((prev) => ({ ...prev, primaryConcern: concern }));
     }
     setLeadSubmitted(false);
+    setLeadInquiryId(null);
     setLeadSubmitError('');
     setMobileMenuOpen(false);
     setShowPrivacyModal(false);
@@ -238,11 +241,18 @@ export default function App() {
     window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
   };
 
+  const scrollLeadErrorIntoView = () => {
+    window.requestAnimationFrame(() => {
+      leadErrorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+  };
+
   const handleLeadSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLeadSubmitError('');
     if (!leadForm.consent) {
       setLeadSubmitError('Please tick the contact consent box before booking.');
+      scrollLeadErrorIntoView();
       return;
     }
     setLeadSubmitting(true);
@@ -272,6 +282,7 @@ export default function App() {
           data.error || 'We could not send your request just now. Please try again.'
         );
       }
+      setLeadInquiryId(typeof data.inquiryId === 'string' ? data.inquiryId : null);
       setLeadSubmitted(true);
     } catch (err) {
       setLeadSubmitError(
@@ -279,6 +290,7 @@ export default function App() {
           ? err.message
           : 'We could not send your request just now. Please try again.'
       );
+      scrollLeadErrorIntoView();
     } finally {
       setLeadSubmitting(false);
     }
@@ -357,11 +369,11 @@ export default function App() {
           <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
-              onClick={() => openAssessmentForm('Short scoping call with a founder')}
+              onClick={() => openAssessmentForm('Free 30-minute cash & compliance review call')}
               className="inline-flex min-h-10 items-center justify-center rounded-full bg-[#ffb020] px-4 py-2 text-xs font-bold text-[#0b1536] transition hover:bg-[#f59e0b] sm:px-5 sm:text-sm cursor-pointer whitespace-nowrap"
             >
-              <span className="sm:hidden">Book call</span>
-              <span className="hidden sm:inline">Talk to a founder</span>
+              <span className="sm:hidden">Free call</span>
+              <span className="hidden sm:inline">Book a free call</span>
             </button>
 
             <button
@@ -449,37 +461,48 @@ export default function App() {
                   </div>
                 </div>
 
-                <div className="rounded-3xl border border-[#dce4f8] bg-white p-6 sm:p-7 space-y-5 shadow-[0_18px_45px_-28px_rgba(20,56,245,0.22)]">
+                <div className="rounded-3xl border border-[#dce4f8] bg-white p-6 sm:p-7 space-y-4 shadow-[0_18px_45px_-28px_rgba(20,56,245,0.22)]">
                   <div>
-                    <p className="text-xs font-bold text-[#1438f5]">Ready today</p>
+                    <p className="text-xs font-bold text-[#1438f5]">60-second blind-spot check</p>
                     <h2 className="mt-1 text-lg font-extrabold text-[#0b1536]">
-                      Three fixed-price reports
+                      What could be silently costing you cash?
                     </h2>
                   </div>
-                  <div className="space-y-3 border-y border-[#eef2fb] py-4 text-sm">
-                    <div className="flex items-baseline justify-between gap-3">
-                      <div>
-                        <p className="font-bold text-[#0b1536]">MSME payment ledger check</p>
-                        <p className="text-xs text-slate-600">Late supplier payments, interest and year-end flags</p>
-                      </div>
-                      <span className="font-extrabold text-[#1438f5]">₹499</span>
-                    </div>
-                    <div className="flex items-baseline justify-between gap-3">
-                      <div>
-                        <p className="font-bold text-[#0b1536]">Delayed-payment follow-up pack</p>
-                        <p className="text-xs text-slate-600">Up to 20 overdue invoices with a ready letter</p>
-                      </div>
-                      <span className="font-extrabold text-[#1438f5]">₹299</span>
-                    </div>
-                    <div className="flex items-baseline justify-between gap-3">
-                      <div>
-                        <p className="font-bold text-[#0b1536]">Loan readiness snapshot</p>
-                        <p className="text-xs text-slate-600">Repayment strength and the documents lenders ask for</p>
-                      </div>
-                      <span className="font-extrabold text-[#1438f5]">₹499</span>
-                    </div>
+                  <div className="space-y-2.5 border-y border-[#eef2fb] py-4 text-sm">
+                    {[
+                      {
+                        title: 'Hidden 43B(h) tax disallowance',
+                        prompt: 'Which supplier bills past 45 days could cost your tax deduction?',
+                        tab: 'msme-check',
+                      },
+                      {
+                        title: 'Unclaimed overdue interest',
+                        prompt: 'How much statutory interest do late-paying buyers owe you right now?',
+                        tab: 'instant-reports',
+                      },
+                      {
+                        title: 'Bank & renewal red flags',
+                        prompt: 'Would your GST, tax & repayment numbers pass a lender review today?',
+                        tab: 'benchmarks',
+                      },
+                    ].map((item) => (
+                      <button
+                        key={item.title}
+                        type="button"
+                        onClick={() => navigateToTab(item.tab)}
+                        className="group flex w-full items-center justify-between gap-3 rounded-2xl border border-[#eef2fb] bg-[#f9fbff] px-4 py-3 text-left transition hover:border-[#1438f5] hover:bg-[#eef2ff]/60 cursor-pointer"
+                      >
+                        <div>
+                          <p className="font-bold text-[#0b1536] group-hover:text-[#1438f5]">{item.title}</p>
+                          <p className="mt-0.5 text-xs text-slate-600">{item.prompt}</p>
+                        </div>
+                        <ArrowRight className="h-4 w-4 shrink-0 text-[#1438f5] transition-transform group-hover:translate-x-0.5" />
+                      </button>
+                    ))}
                   </div>
-                  <p className="text-xs text-slate-500">Screening aids, not tax, legal, audit or credit advice.</p>
+                  <p className="text-xs text-slate-500">
+                    See your key numbers free on screen — no signup or sensitive uploads needed.
+                  </p>
                 </div>
               </div>
             </section>
@@ -542,14 +565,14 @@ export default function App() {
 
                 <div className="flex flex-col gap-4 rounded-2xl border border-[#dce4f8] bg-[#f7f9ff] p-6 sm:flex-row sm:items-center sm:justify-between">
                   <p className="max-w-2xl text-sm text-slate-700">
-                    Want a founder to do it with you? Monthly cash and collections support, loan-file reviews and year-end payment reviews are scoped on a short call.
+                    Not sure where to start? Walk through your supplier dues, overdue invoices, or bank file on a free 30-minute call and leave with a clear action plan.
                   </p>
                   <button
                     type="button"
                     onClick={() => openAssessmentForm('Done-with-you support: cash, collections, loan file or year-end payment review')}
-                    className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[#ffb020] px-6 py-3 text-sm font-bold text-[#0b1536] hover:bg-[#f59e0b]"
+                    className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[#ffb020] px-6 py-3 text-sm font-bold text-[#0b1536] hover:bg-[#f59e0b] cursor-pointer"
                   >
-                    Talk to a founder <ArrowRight className="h-4 w-4" />
+                    Book a free review call <ArrowRight className="h-4 w-4" />
                   </button>
                 </div>
               </div>
@@ -672,8 +695,8 @@ export default function App() {
                   desc: 'Run the 43B(h) check, the loan snapshot or the 3-minute readiness check. Key numbers show free on screen.',
                 },
                 {
-                  title: 'Get the PDF or talk to a founder',
-                  desc: 'Buy the instant report, or book a short call if you want a founder to work through the numbers with you.',
+                  title: 'Get the PDF or book a review call',
+                  desc: 'Download the instant report, or book a free 30-minute call to walk through the numbers with a founder.',
                 },
                 {
                   title: 'Agree on scope, timing and fees',
@@ -698,7 +721,13 @@ export default function App() {
                 </li>
               ))}
             </ol>
-            <a className="inline-flex min-h-11 items-center rounded-full bg-[#ffb020] px-5 text-sm font-bold text-[#0b1536] hover:bg-[#f59e0b]" href="/contact">Request a scoping call</a>
+            <button
+              type="button"
+              onClick={() => openAssessmentForm('Free 30-minute scoping call (from How We Work)')}
+              className="inline-flex min-h-11 items-center rounded-full bg-[#ffb020] px-5 text-sm font-bold text-[#0b1536] hover:bg-[#f59e0b] cursor-pointer"
+            >
+              Book a free review call
+            </button>
           </section>
         )}
 
@@ -739,7 +768,13 @@ export default function App() {
                 </article>
               ))}
             </div>
-            <a className="inline-flex min-h-11 items-center font-bold text-[#1438f5] underline" href="/services">Explore services</a>
+            <button
+              type="button"
+              onClick={() => navigateToTab('services')}
+              className="inline-flex min-h-11 items-center font-bold text-[#1438f5] underline cursor-pointer"
+            >
+              Explore services
+            </button>
           </section>
         )}
 
@@ -748,10 +783,10 @@ export default function App() {
           <section className="mx-auto max-w-3xl space-y-8 px-4 py-12 sm:px-6 sm:py-16">
             <div className="text-center space-y-2">
               <p className="text-xs font-bold text-[#1438f5]">
-                Short scoping call
+                Free 30-minute review
               </p>
               <h1 className="text-3xl font-extrabold text-[#0b1536] sm:text-4xl">
-                Talk to a founder
+                Book your free review call
               </h1>
               <p className="text-sm text-slate-600">
                 Pick a time window and tell us briefly what is on your plate.
@@ -767,14 +802,30 @@ export default function App() {
                   <h2 className="text-xl font-extrabold text-[#0b1536]">
                     Thanks — your briefing request is in
                   </h2>
+                  {leadInquiryId && (
+                    <p className="text-xs font-semibold text-[#1438f5]">
+                      Reference: {leadInquiryId}
+                    </p>
+                  )}
                   <p className="mx-auto max-w-md text-sm text-slate-600">
-                    We will confirm your <strong>{selectedDate}</strong> ({selectedWindow}){' '}
-                    {leadForm.contactMethod.toLowerCase()} slot to <strong>{leadForm.email}</strong>.
+                    We will confirm your{' '}
+                    {leadForm.contactMethod === 'Video call'
+                      ? '30-minute video call'
+                      : leadForm.contactMethod === 'Phone'
+                        ? 'phone call'
+                        : leadForm.contactMethod === 'WhatsApp'
+                          ? 'WhatsApp update'
+                          : 'email reply'}{' '}
+                    for <strong>{selectedDate}</strong> ({selectedWindow}) via{' '}
+                    <strong>{leadForm.email}</strong>.
                   </p>
                   <button
                     type="button"
-                    onClick={() => setLeadSubmitted(false)}
-                    className="rounded-full border border-[#d5dff5] px-5 py-2 text-xs font-semibold text-[#0b1536]"
+                    onClick={() => {
+                      setLeadSubmitted(false);
+                      setLeadInquiryId(null);
+                    }}
+                    className="rounded-full border border-[#d5dff5] px-5 py-2 text-xs font-semibold text-[#0b1536] cursor-pointer"
                   >
                     Book another slot
                   </button>
@@ -783,6 +834,7 @@ export default function App() {
                 <form onSubmit={handleLeadSubmit} className="space-y-5">
                   {leadSubmitError && (
                     <div
+                      ref={leadErrorRef}
                       role="alert"
                       className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
                     >
@@ -971,7 +1023,10 @@ export default function App() {
                       <input
                         type="checkbox"
                         checked={leadForm.consent}
-                        onChange={(e) => setLeadForm({ ...leadForm, consent: e.target.checked })}
+                        onChange={(e) => {
+                          setLeadForm({ ...leadForm, consent: e.target.checked });
+                          if (e.target.checked && leadSubmitError) setLeadSubmitError('');
+                        }}
                         className="mt-0.5 h-4 w-4 rounded border-slate-300"
                       />
                       <span className="text-xs text-slate-600">
@@ -986,6 +1041,12 @@ export default function App() {
                       Privacy notice
                     </button>
                   </div>
+
+                  {leadSubmitError && (
+                    <p role="status" className="rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-xs font-medium text-red-800">
+                      {leadSubmitError}
+                    </p>
+                  )}
 
                   <button
                     type="submit"
@@ -1064,9 +1125,9 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => openAssessmentForm('Direct conversation with a practice lead')}
-                    className="hover:text-[#1438f5] transition"
+                    className="hover:text-[#1438f5] transition cursor-pointer"
                   >
-                    Talk to a founder
+                    Book a free review call
                   </button>
                 </li>
               </ul>

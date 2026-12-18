@@ -294,17 +294,26 @@ export const BRIEFING_TIME_WINDOWS = [
 export function getNextBusinessDays(count = 5): Array<{ iso: string; label: string }> {
   const days: Array<{ iso: string; label: string }> = [];
   const cursor = new Date();
+  const isoFormatter = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' });
+  const labelFormatter = new Intl.DateTimeFormat('en-IN', {
+    timeZone: 'Asia/Kolkata',
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+  });
+  const weekdayFormatter = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Kolkata',
+    weekday: 'short',
+  });
   while (days.length < count) {
-    cursor.setDate(cursor.getDate() + 1);
-    const dayOfWeek = cursor.getDay();
-    if (dayOfWeek === 0 || dayOfWeek === 6) continue;
-    const iso = cursor.toISOString().slice(0, 10);
-    const label = cursor.toLocaleDateString('en-IN', {
-      weekday: 'short',
-      day: 'numeric',
-      month: 'short',
-    });
-    days.push({ iso, label });
+    cursor.setUTCDate(cursor.getUTCDate() + 1);
+    const weekday = weekdayFormatter.format(cursor);
+    if (weekday === 'Sat' || weekday === 'Sun') continue;
+    const iso = isoFormatter.format(cursor);
+    const label = labelFormatter.format(cursor);
+    if (!days.some((d) => d.iso === iso)) {
+      days.push({ iso, label });
+    }
   }
   return days;
 }

@@ -42,6 +42,7 @@ assert(server.includes('((debtors / 100) / t) * 100'), 'overdue receivables shar
 
 // ─── Light Theme, Non-AI Copy & Outcome Pillars ───
 assert(app.includes('Get paid on time.') && app.includes('Check your 43B(h) exposure') && app.includes('See instant reports'), 'homepage leads with the SME problem and the two tool CTAs');
+assert(!app.includes('Three fixed-price reports') && !app.includes('Talk to a founder') && app.includes('What could be silently costing you cash?') && app.includes('Book a free review call'), 'homepage uses curiosity hook instead of fixed-price menu and replaces Talk to a founder copy');
 assert(app.includes('spaceship-hero-glow') && app.includes('#1438f5'), 'website uses light Spaceship-inspired cobalt blue palette');
 assert(framework.includes('Section 43B(h)') && framework.includes('MSMED Act 2006') && !framework.includes('US GAAP') && !framework.includes('SOX'), 'service catalogue cites Indian payment rules and not SOX or US GAAP');
 assert(framework.includes('Paying and Getting Paid on Time') && framework.includes('Bank and Lender Readiness') && framework.includes('Cash and Collections Control') && !framework.includes('Growth Strategy & Boardroom Decisions'), 'three SME pillars are defined cleanly');
